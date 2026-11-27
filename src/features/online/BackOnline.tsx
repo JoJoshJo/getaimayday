@@ -4,7 +4,7 @@
  * → "Send to cloud AI" (AI Logic, ONLY_IN_CLOUD) → document with Cloud AI badge,
  * Copy and Print. Each document is saved in the incident log.
  */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useI18n } from '../../i18n'
 import type { Plan } from '../../plans/schema'
 import type { IncidentRecord } from '../../storage/db'
@@ -12,8 +12,8 @@ import { store } from '../../storage/localAdapter'
 import { ErrorNote, SourceBadge } from '../../ui/components'
 import { errorDetail, errorKind } from '../../pack/retry'
 import { useConnection } from '../../ui/useConnection'
-import { fmtTime } from '../log/format'
-import { DOC_JOBS, incidentSummary, isDocJob, jobPrompt, runDocJob, type DocJob } from './jobs'
+import { fmtDateTime, fmtTime } from '../log/format'
+import { DOC_JOBS, incidentSummary, isDocJob, jobPrompt, jobTakesNotes, latestByJob, runDocJob, type DocJob } from './jobs'
 
 type Phase = { kind: 'idle' } | { kind: 'preview'; job: DocJob } | { kind: 'writing'; job: DocJob } | { kind: 'failed'; job: DocJob; error: string; detail: string }
 
@@ -25,7 +25,7 @@ export function BackOnline({ record, plan }: { record: IncidentRecord; plan: Pla
   const [includeNotes, setIncludeNotes] = useState(false)
 
   const docs = record.events.flatMap((e) => (e.kind === 'ai' && e.source === 'cloud' && e.text && isDocJob(e.job) ? [{ ...e, job: e.job as DocJob }] : [])).reverse()
-  const prompt = (job: DocJob) => jobPrompt(job, incidentSummary(record, plan, { includeNotes, lang: lang === 'fr' ? 'fr' : 'en' }), lang === 'fr' ? 'fr' : 'en')
+  const prompt = (job: DocJob) => jobPrompt(job, incidentSummary(record, plan, { includeNotes, job, lang: lang === 'fr' ? 'fr' : 'en' }), lang === 'fr' ? 'fr' : 'en')
 
   async function send(job: DocJob) {
     setPhase({ kind: 'writing', job })
@@ -68,9 +68,14 @@ export function BackOnline({ record, plan }: { record: IncidentRecord; plan: Pla
               <p>
                 <strong>{t('preview.sentTo')}</strong> {t('preview.gemini')}
               </p>
-              <label className="online__check">
-                <input type="checkbox" name="include-notes" checked={includeNotes} onChange={(e) => setIncludeNotes(e.target.checked)} /> {t('online.includeNotes')}
-              </label>
+              {/* Session 14: the customer notice never gets notes, so no box to tick. */}
+              {jobTakesNotes(phase.job) ? (
+                <label className="online__check">
+                  <input type="checkbox" name="include-notes" checked={includeNotes} onChange={(e) => setIncludeNotes(e.target.checked)} /> {t('online.includeNotes')}
+                </label>
+              ) : (
+                <p className="muted online__nonotes">{t('online.noNotes')}</p>
+              )}
               <p className="muted">{t('online.notSent')}</p>
               <p className="mono preview__label">{t('online.exact')}</p>
               <pre className="preview__box">{prompt(phase.job)}</pre>
@@ -103,14 +108,30 @@ export function BackOnline({ record, plan }: { record: IncidentRecord; plan: Pla
         </>
       )}
 
-      {docs.map((d) => (
-        <DocView key={d.at} title={t(`online.job.${d.job}`)} text={d.text!} at={fmtTime(lang, d.at)} model={d.model} />
+      {/* Session 14: only the latest version of each document at full size, older ones folded under it (kept, never deleted). */}
+      {latestByJob(docs).map(({ latest, older }) => (
+        <DocView key={latest.at} title={t(`online.job.${latest.job}`)} text={latest.text!} at={fmtTime(lang, latest.at)} model={latest.model}>
+          {older.length > 0 && (
+            <details className="doc__older">
+              <summary>{t('online.older', { n: older.length })}</summary>
+              {older.map((d) => (
+                <section key={d.at} className="doc__old" aria-label={`${t(`online.job.${d.job}`)} · ${fmtDateTime(lang, d.at)}`}>
+                  <p className="mono muted">
+                    {fmtDateTime(lang, d.at)}
+                    {d.model ? ` · ${d.model}` : ''}
+                  </p>
+                  <div className="doc__text">{d.text}</div>
+                </section>
+              ))}
+            </details>
+          )}
+        </DocView>
       ))}
     </section>
   )
 }
 
-function DocView({ title, text, at, model }: { title: string; text: string; at: string; model?: string }) {
+function DocView({ title, text, at, model, children }: { title: string; text: string; at: string; model?: string; children?: ReactNode }) {
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
   const [printing, setPrinting] = useState(false)
@@ -157,6 +178,7 @@ function DocView({ title, text, at, model }: { title: string; text: string; at: 
           {t('online.print')}
         </button>
       </div>
+      {children}
     </article>
   )
 }

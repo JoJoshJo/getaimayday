@@ -14,6 +14,12 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 14) Document polish. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Close all AIMayday tabs and windows once**, then open https://getaimayday.web.app again.
+  4) On the demo incident, tick "Include my notes" and **regenerate Message to the bank**: no timeline, no "Marked done" lines, no note quoted word for word; it says what happened, when it started (local time) and what is asked, with [Account number], [Your name], [Phone number]. Open **Notice to customers**: there is no notes box, only the line saying why.
+  5) **Older versions:** your earlier reports and bank messages are now folded: one of each at full size (the newest, with Copy and Print), and "Earlier versions (n)" closed under it. Open it once to see the old ones with their times.
 - [ ] (Session 13b) Timeline fix. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1264,6 +1270,36 @@ Timeline (built by the app from the log; copy these lines as they are):
 Verified: tsc, oxlint, build (secret + lab checks), s4 browser run 58 pass / 0 fail (incl. "ticking Include my notes adds Note added"), 0 CSP violations.
 
 **Not verified here:** real flash-lite output: J TODO step 4.
+
+Committed, not pushed, not deployed.
+
+## 2026-11-26 — Session 14: final polish of the back-online documents (Claude Code)
+
+Scope: back-online prompts/log builder (`src/features/online/jobs.ts`) and the documents list (`BackOnline.tsx`, CSS, 2 i18n keys). Nothing else.
+
+**1. Drafts pasted the full timeline.** Cause: every document got the same log (timeline with "Marked done" and, if ticked, "Note added: <raw note>") and the same rule "wherever you give a timeline, copy those lines". The bank draft chose to give one.
+- `JOB_LOG` (jobs.ts) says what each document receives:
+
+| Document | Timeline (with ticked steps) | Open steps + Remember | Confirmed screen fields | Notes (if ticked) |
+|---|---|---|---|---|
+| Incident report | yes | yes | yes | in the timeline ("Note added") |
+| Notice to the insurer | yes | yes | yes | in the timeline |
+| Recovery next steps | no | yes | no | background only |
+| Message to staff | no | yes | no | background only |
+| Message to the bank | no | no | yes | background only |
+| Notice to customers | no | no | no | **never**, even ticked |
+
+- Every log still starts with incident type, Started (local time) and status.
+- "Background only": a separate "Notes from the user (background only: do not quote or copy them)" list, plus a prompt rule "never quote them or copy their words, names or numbers".
+- Prompt rules now depend on the document: report and insurer keep the "Marked done" and copy-the-timeline rules (insurer task now asks for a Timeline section); the four others get "This is not the incident report: keep it short. Do not include a timeline, a list of steps the business has ticked, or internal plan steps, and never say a step was done. Say what happened (incident type), when it started (Started time, as written), and what is asked or what to do." Placeholders unchanged.
+- Customer notice: notes are not in its log whatever the box says; the preview shows no checkbox, only "Notes are never sent for the customer notice: customers should not see your internal notes." (FR given) — `jobTakesNotes(job)`.
+
+**2. Old versions at full size.** `latestByJob` (jobs.ts) groups the saved documents by type, newest group first. Only the newest of each type is shown in full with Copy and Print; older ones go in a closed `<details className="doc__older">` "Earlier versions (n)" / "Versions précédentes (n)" under it, each with date, time and model, muted, no buttons, hidden when printing. Nothing is deleted (events stay in the log, the log lines "Written by cloud AI: …" are unchanged).
+
+**Tests (524, was 513).** `tests/online.test.ts`: for each of the 6 documents, whether the log has the timeline, "Marked done", the note quoted, the note at all, and the matching prompt rule; notes unticked never sent; customers never get notes (EN/FR) and the UI hides the box; bank has no steps/Remember; FR split; grouping (newest per type, older newest first, kept); older versions have no buttons and are closed; EN/FR labels. Session 13 prompt test updated: "Marked done"/copy rules only for report and insurer, others must say "never say a step was done".
+- Browser (`scratchpad/pw/s4.mjs`, +4): two saved reports → one in full (newest), "Earlier versions (1)" closed, one Copy/Print, opening shows the older with its time and no buttons; Notice to customers preview has no notes box, shows why, no timeline. Full run 62 pass, 0 fail; demo, CSP 0 violations, issues 0, offline reload, fallback pass. tsc, oxlint, build (secret + lab checks), Lighthouse accessibility 100 on all 16 (desktop + mobile). Lighthouse's pages do not include a saved document, so the folded list itself is covered by the browser checks (native `<details>/<summary>`, muted text tokens already tested ≥ 4.5:1), not by Lighthouse. Screenshot: `scratchpad/pw/shots14/online-older.png`.
+
+**Not verified here:** real flash-lite output with the new per-document logs (J TODO step 4).
 
 Committed, not pushed, not deployed.
 

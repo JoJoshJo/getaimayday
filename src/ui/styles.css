@@ -1791,6 +1791,35 @@ a.tile {
   line-height: var(--leading-body);
 }
 
+/* Session 14: older versions of a document, folded under the latest one. */
+.doc__older {
+  max-width: var(--size-measure);
+  padding-top: var(--space-2);
+  border-top: var(--border-hair) solid var(--color-rule);
+}
+
+.doc__older summary {
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: var(--type-small);
+}
+
+.doc__old {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  font-size: var(--type-small);
+  color: var(--color-text-muted);
+}
+
+.doc__old + .doc__old {
+  border-top: var(--border-hair) solid var(--color-rule);
+}
+
+.doc__old p {
+  margin: 0;
+}
+
 @media print {
   body.print-doc * {
     visibility: hidden;
@@ -1808,7 +1837,8 @@ a.tile {
   }
 
   body.print-doc .doc__actions,
-  body.print-doc .doc__note {
+  body.print-doc .doc__note,
+  body.print-doc .doc__older {
     display: none;
   }
 }

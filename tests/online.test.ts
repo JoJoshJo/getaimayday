@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { cleanDoc, DOC_JOBS, docTime, incidentSummary, timelineLines, jobPlaceholders, jobPrompt, RULE_STEP_IDS, runDocJob, type DocGenerate } from '../src/features/online/jobs'
+import { cleanDoc, DOC_JOBS, JOB_LOG, jobTakesNotes, latestByJob, docTime, incidentSummary, timelineLines, jobPlaceholders, jobPrompt, RULE_STEP_IDS, runDocJob, type DocGenerate } from '../src/features/online/jobs'
+import { messages } from '../src/i18n/messages'
 import { rawPlans } from '../src/plans'
 import type { Plan } from '../src/plans/schema'
 import type { IncidentRecord } from '../src/storage/db'
@@ -109,14 +110,19 @@ describe('Session 13: every document prompt has the shared rules (EN and FR)', (
   for (const lang of ['en', 'fr'] as const)
     it.each(DOC_JOBS)(`${lang} %s: "Marked done" rule, placeholder rule, no UTC`, (job) => {
       const p = jobPrompt(job, 'LOG', lang)
-      expect(p).toContain(`Report each one as "${lang === 'fr' ? 'Cochée' : 'Marked done'}: <exact step title>"`)
-      expect(p).toMatch(/Never reword a ticked step/)
+      // Session 14: only the report and the insurer notice see ticked steps (and so the rule).
+      if (JOB_LOG[job].timeline) {
+        expect(p).toContain(`Report each one as "${lang === 'fr' ? 'Cochée' : 'Marked done'}: <exact step title>"`)
+        expect(p).toMatch(/Never reword a ticked step/)
+      } else expect(p).toMatch(/never say a step was done/)
       expect(p).toMatch(/never fill in real contact details/)
       for (const ph of jobPlaceholders(job, lang)) expect(p).toContain(ph)
       // Session 13b: the prompt no longer names the note label (the model put it on every line).
       expect(p).not.toMatch(/Note added|Note ajoutée/)
-      expect(p).toMatch(/copy those lines exactly as written/)
-      expect(p).toMatch(/add no labels of your own/)
+      if (JOB_LOG[job].timeline) {
+        expect(p).toMatch(/copy those lines exactly as written/)
+        expect(p).toMatch(/add no labels of your own/)
+      }
     })
   it('bank and insurer get what they need to act', () => {
     expect(jobPlaceholders('draft_bank', 'en')).toEqual(['[Business name]', '[Account number]', '[Your name]', '[Phone number]'])
@@ -168,5 +174,75 @@ describe('Session 13b: the timeline is built in code', () => {
     const tl = timelineLines(j, frPlan, { ...opts, includeNotes: true, lang: 'fr' })
     expect(tl.filter((t) => t.includes('Note ajoutée'))).toHaveLength(1)
     expect(tl.filter((t) => t.includes('Cochée: '))).toHaveLength(4)
+  })
+})
+
+// ---- Session 14: what each document may contain ----
+describe('Session 14: timeline and notes per document', () => {
+  const T = Date.UTC(2026, 10, 26, 20, 3)
+  const j: IncidentRecord = {
+    ...record, started_at: T - 60_000,
+    steps: { 'use-clean-device': T, 'restore-with-it': T + 60_000 },
+    events: [{ at: T - 60_000, kind: 'started', chosen_by: 'tile' }, { at: T + 30_000, kind: 'note', text: 'Sam at 555-0142 says the server is down' }],
+  }
+  const log = (job: (typeof DOC_JOBS)[number], includeNotes = true, lang: 'en' | 'fr' = 'en') =>
+    incidentSummary(j, lang === 'fr' ? frPlan : plan, { includeNotes, job, lang, timeZone: NY })
+  const expectWith = { report: true, draft_insurer: true, next_steps: false, draft_staff: false, draft_bank: false, draft_customers: false } as const
+  const notesQuoted = { report: true, draft_insurer: true, next_steps: false, draft_staff: false, draft_bank: false, draft_customers: false } as const
+  const notesSent = { report: true, draft_insurer: true, next_steps: true, draft_staff: true, draft_bank: true, draft_customers: false } as const
+
+  for (const job of DOC_JOBS)
+    it(`${job}: timeline ${expectWith[job] ? 'yes' : 'no'}, notes ${notesSent[job] ? (notesQuoted[job] ? 'in the timeline' : 'background only') : 'never'}`, () => {
+      const l = log(job)
+      expect(l).toContain('Incident type: ransomware')
+      expect(l).toContain('Started: Nov 26, 2026, 3:02 PM EST')
+      expect(l.includes('Timeline (built by the app')).toBe(expectWith[job])
+      expect(l.includes('Marked done')).toBe(expectWith[job])
+      expect(l.includes('Note added: Sam at 555-0142')).toBe(notesQuoted[job])
+      expect(l.includes('555-0142')).toBe(notesSent[job])
+      if (notesSent[job] && !notesQuoted[job]) expect(l).toContain('background only: do not quote')
+      expect(log(job, false)).not.toContain('555-0142') // unticked: never
+      const p = jobPrompt(job, l, 'en')
+      expect(p.includes('copy those lines exactly as written')).toBe(expectWith[job])
+      if (!expectWith[job]) expect(p).toMatch(/Do not include a timeline/)
+      if (notesSent[job] && !notesQuoted[job]) expect(p).toMatch(/Never quote them/)
+    })
+
+  it('customers: never notes, even ticked, in EN and FR; no checkbox for it', () => {
+    expect(log('draft_customers', true)).not.toContain('555-0142')
+    expect(log('draft_customers', true, 'fr')).not.toContain('555-0142')
+    expect(jobTakesNotes('draft_customers')).toBe(false)
+    for (const job of DOC_JOBS.filter((x) => x !== 'draft_customers')) expect(jobTakesNotes(job)).toBe(true)
+    const ui = readFileSync(join(__dirname, '..', 'src', 'features', 'online', 'BackOnline.tsx'), 'utf8')
+    expect(ui).toMatch(/jobTakesNotes\(phase\.job\) \? \(\s*<label className="online__check">/)
+    expect(ui).toMatch(/t\('online\.noNotes'\)/)
+  })
+  it('bank: no timeline, no ticked steps, no open plan steps, has the start time', () => {
+    const l = log('draft_bank')
+    expect(l).not.toMatch(/Marked done|Plan steps not done yet|Remember/)
+    expect(l).toContain('Started: ')
+  })
+  it('FR follows the same split', () => {
+    expect(log('draft_bank', true, 'fr')).not.toMatch(/Chronologie|Cochée|Note ajoutée/)
+    expect(log('report', true, 'fr')).toMatch(/Chronologie[\s\S]*Cochée[\s\S]*Note ajoutée/)
+  })
+})
+
+describe('Session 14: only the latest version of each document is shown in full', () => {
+  const d = (at: number, job: (typeof DOC_JOBS)[number]) => ({ at, job, text: `${job}@${at}` })
+  it('groups newest first; older versions kept, newest first', () => {
+    const g = latestByJob([d(50, 'draft_bank'), d(40, 'report'), d(30, 'draft_bank'), d(20, 'report'), d(10, 'draft_bank')])
+    expect(g.map((x) => x.latest.text)).toEqual(['draft_bank@50', 'report@40'])
+    expect(g[0].older.map((x) => x.at)).toEqual([30, 10])
+    expect(g[1].older.map((x) => x.at)).toEqual([20])
+    expect(latestByJob([d(1, 'report')])[0].older).toEqual([])
+  })
+  it('older versions in a closed <details>, no Copy or Print there, labels EN/FR', () => {
+    const ui = readFileSync(join(__dirname, '..', 'src', 'features', 'online', 'BackOnline.tsx'), 'utf8')
+    const older = ui.slice(ui.indexOf('<details className="doc__older">'), ui.indexOf('</details>'))
+    expect(older).not.toMatch(/online\.copy|online\.print|<button/)
+    expect(older).not.toMatch(/open/)
+    expect(messages.en['online.older']).toBe('Earlier versions ({n})')
+    expect(messages.fr['online.older']).toBe('Versions précédentes ({n})')
   })
 })

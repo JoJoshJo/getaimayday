@@ -245,6 +245,8 @@
   "online.job.draft_bank": "Message à la banque",
   "online.job.draft_insurer": "Déclaration à l’assureur",
   "online.includeNotes": "Inclure mes notes (elles peuvent contenir des noms ou des numéros)",
+  "online.noNotes": "Les notes ne sont jamais envoyées pour l’avis aux clients : vos clients ne doivent pas voir vos notes internes.",
+  "online.older": "Versions précédentes ({n})",
   "online.notSent": "Non envoyé : les photos, le nom de votre entreprise, vos contacts. Les noms manquants restent en [champs à remplir].",
   "online.exact": "Texte exact qui sera envoyé",
   "online.writing": "L’IA cloud rédige : {job}",
