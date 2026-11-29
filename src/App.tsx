@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef } from 'react'
-import { useRoute } from './app/router'
+import { useRoute, welcomeHref } from './app/router'
 import { Home } from './features/home/Home'
 import { IncidentView } from './features/incident/IncidentView'
 import { IncidentList } from './features/log/IncidentList'
@@ -58,7 +58,8 @@ function TopBar() {
   const inMore = ['/pack', '/setup'].includes(route.path)
   return (
     <header className="topbar">
-      <a className="topbar__home" href="#/">
+      {/* Session 22: the logo opens the welcome page; "Home" below opens the app Home. */}
+      <a className="topbar__home" href={welcomeHref(lang)}>
         <Wordmark />
       </a>
       <nav className="topbar__nav" aria-label={t('nav.label')}>
@@ -91,7 +92,7 @@ function TopBar() {
               </a>
             </li>
             <li>
-              <a href={lang === 'fr' ? '/welcome/fr/' : '/welcome/'}>{t('nav.about')}</a>
+              <a href={welcomeHref(lang)}>{t('nav.about')}</a>
             </li>
             {/* Session 17: on phones the theme options live here (no room for the icon on one row). */}
             <ThemeList />

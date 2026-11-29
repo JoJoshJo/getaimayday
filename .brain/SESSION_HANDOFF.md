@@ -14,6 +14,17 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 22) The welcome page is the front door (`/`), the app moved to `/app/`. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends Sessions 18 to 21 if not pushed yet).
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Test in a new Incognito window:**
+     - https://getaimayday.web.app/ shows the welcome page (dark top, the flower breathing in the centre, the headline lower-left). https://getaimayday.web.app/fr/ is the French one.
+     - https://getaimayday.web.app/app/ opens the app ("What is happening?"). The logo there goes back to the welcome page; "Home" stays in the app.
+     - An old link: https://getaimayday.web.app/#/lab opens https://getaimayday.web.app/app/#/lab. https://getaimayday.web.app/welcome/ goes to /.
+     - **Offline:** open https://getaimayday.web.app/ once, wait a few seconds, turn Wi-Fi off, reload `/`, then open `/app/`. Both must open. Turn Wi-Fi back on.
+     - **Phone:** "Open AIMayday" is visible without scrolling; the Menu button shows the section links; the orange help button and EN/FR are always visible.
+     - **Open incident:** in the app, start an incident, then go to `/`. "You have an open incident · Continue" shows at the top and opens it.
+     - **Installed app:** if AIMayday is installed on a phone or computer, its icon should now open the app (`/app/`). It may take one launch to pick up the new manifest.
 - [ ] (Session 21) Big bloom hero and orange accents on /welcome. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends Sessions 18 to 20 if not pushed yet).
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -2062,4 +2073,117 @@ J wanted the 21st.dev "Breath Bloom": six petals breathing in, hold and out; the
 **Commit:** this commit (Session 21). Not pushed, not deployed.
 
 **Next:** J pushes, deploys, and checks /welcome in Incognito on desktop and phone (J TODO at the top).
+
+
+---
+
+## 2026-11-29 — Session 22: the welcome page becomes the front door; centred bloom (Claude Code)
+
+**Brief (J):** `/` shows the welcome page, and the app moves to its own path with its hash routes. Old `/#/…` links forward to the app. The logo goes to the welcome page and "Home" stays the app Home. The welcome page shows an open-incident line. The installed PWA opens the app. The welcome page works offline. Every path reference is updated. Hero: the bloom sits in the exact centre, the text moves to the lower-left, and the phone header is compact (menu button) so "Open AIMayday" shows at 390×844 without scrolling. J is unavailable: plan first (below), pick the safest option, report why.
+
+**Start:** `pwd && git remote -v` → `/Users/joshlawson/Desktop/getaimayday`, origin JoJoshJo/getaimayday.
+
+### Investigation (before any code change)
+- **Pages (Vite multi-page):** `index.html` is the app (React, hash router `src/app/router.ts`: `#/`, `#/incident/<id>`, `#/lab`, `#/demo-setup`, …); `welcome/index.html` and `welcome/fr/index.html` hold the landing page (`src/welcome/entry.tsx`).
+- **Hosting (`firebase.json`):** `cleanUrls`, one rewrite `** → /index.html` (so any unknown path opens the app). No redirects. `scripts/check-hosting.mjs` checks `/`, `/welcome(/)`, `/welcome/fr(/)`, `/pack`.
+- **Service worker (`src/sw/pwa.config.ts`):** generateSW, scope `/`, registered only by the app (`useSwUpdate`, prompt mode).
+  - It precaches all js/css/html/svg/png/ico/json/woff2 except `**/welcome/**`, `lab`, `og`.
+  - `navigateFallback: /index.html`, with `/welcome` denylisted. So today the welcome page is network-only.
+  - Manifest: `start_url /`, `scope /`, no `id`.
+- **Hash links can't be redirected by the server:** the browser never sends the `#/…` part to the server, so `/#/lab` can only be forwarded by script on the page served at `/`.
+- **App → welcome:** the only link is More → "About" (`/welcome/`, `/welcome/fr/`). Logo: `.topbar__home` → `#/`; Print shows the wordmark (no link).
+- **Incident start:** the app Home (`#/`) *is* the incident start ("What is happening?" + the orange "Something's wrong" button). Open incidents: Dexie DB `aimayday`, table `incidents`, `status == 'open'`, newest `started_at`; link `#/incident/<id>`.
+
+### Plan (chosen: the safest option, reasons inline)
+1. **Paths.** Welcome EN at `/`, welcome FR at `/fr/`, the app at **`/app/`** (`app/index.html`, hash routes unchanged: `/app/#/incident/<id>`, `/app/#/lab`, `/app/#/demo-setup`). Why `/app/`: short, obvious and language-neutral, and only one path segment, so the hash router and absolute `/assets/` URLs work as they are. The files move with `git mv`: `index.html → app/index.html`, `welcome/index.html → index.html`, `welcome/fr/index.html → fr/index.html`.
+2. **Old links.** A tiny external `public/forward.js` (the CSP forbids inline scripts) runs first in the `<head>` of `/`: if the hash starts with `#/`, `location.replace('/app/' + hash)`. It runs before paint, and offline too (precached). Old `/welcome` and `/welcome/fr` paths: Hosting 301 to `/` and `/fr/` (one hop, no loop: the destinations are not sources). Unknown paths (`/pack`) keep opening the app: rewrite `** → /app/index.html`.
+3. **Service worker.** Same file and scope (`/sw.js`, `/`), so existing installs update in place.
+   - `navigateFallback: /app/index.html`. The welcome HTML, its JS/CSS and the four screenshots are precached; the `/welcome` denylist is removed.
+   - The welcome page also registers the service worker, so a visitor who only saw `/` can still open `/` and `/app/` offline. It registers silently: the "New version ready" prompt stays the app's.
+4. **Manifest.** `start_url: /app/`, `scope: /app/`, `id: /`. The `id` keeps today's installs the same app; without it the id would change with `start_url` and old installs would become a different app.
+5. **Logo and buttons.** The logo goes to the welcome page (in the language in use) in the welcome header and footer, the app top bar and Print. "Home" in the app nav stays `#/`. "Open AIMayday" and "Something's wrong right now? Get help" go to `/app/#/` (the incident start).
+6. **Open incident.** The welcome page checks `Dexie.exists('aimayday')` first, so it never creates an empty database on a visitor's device. It then reads `incidents` where `status == 'open'` the same way as `OpenIncidents.tsx`. If one exists, it shows a calm line at the top of the hero: "You have an open incident · Continue" / "Vous avez un incident en cours · Continuer", linking to `/app/#/incident/<id>`.
+7. **Hero layout.**
+   - **Above 1024px:** the bloom in the exact centre of the hero. The text sits lower-left, its width capped so it always ends left of the centre words. The fade is sized from the text block and faded out upward and to the right with a mask, so only the corner behind the text darkens, not half the flower.
+   - **1024px and below:** the bloom is centred in the space above the text. The text is lower-left with the bottom-up fade. Exact centre here would put "Breathe in" on the headline.
+   - **Phones:** a compact header (logo, EN/FR and a Menu button on one row; the orange help button below it, full width), with the nav behind the Menu button.
+8. **Paths elsewhere.** Hosting check (old and new paths), the CSP and browser scripts, meta (canonical, hreflang, og:url), README, DEMO_SCRIPT, SUBMISSION, tests.
+
+### What was done (Session 22)
+- **Pages moved** with `git mv`: `index.html → app/index.html` (the app), `welcome/index.html → index.html`, `welcome/fr/index.html → fr/index.html`. Vite inputs: `welcome`, `welcomeFr`, `app`. Canonical, hreflang and og:url now point to `/` and `/fr/`; the app's og:url points to `/app/`.
+- **Old links:** `public/forward.js`, the first script on `/` (before `theme.js`). It forwards `#/…` to `/app/#/…` on load and on `hashchange` (a same-page hash change does not reload; found while testing). The welcome page's own anchors (`#how`, …) never start with `#/` (tested).
+- **Hosting (`firebase.json`):** 301 `/welcome/fr → /fr/` and `/welcome → /`; rewrite `** → /app/index.html`. Headers unchanged (CSP untouched).
+- **Service worker / manifest (`src/sw/pwa.config.ts`):** `navigateFallback: /app/index.html`, the `/welcome` denylist removed, the welcome screenshots precached (`welcome/shots/*.jpg`), manifest `id: /`, `start_url: /app/`, `scope: /app/`. The precache goes from 31 entries / 1074 KiB to **41 / 1437 KiB** (welcome HTML ×2, `forward.js`, its JS/CSS chunks, 4 screenshots). The welcome entry calls `registerSW({ immediate: true })` (types: `vite-plugin-pwa/client` added to `vite-env.d.ts`).
+- **Update behaviour:** the welcome page registers silently. A new version is activated by the app's "Reload" button as before, so someone who only ever visits `/` keeps the previous cached welcome page until they open the app once and press Reload. I chose this over auto-activating from `/`, which would swap the service worker under an open app tab mid-incident.
+- **Links:**
+  - `welcomeHref(lang)` lives in `src/app/router.ts`. It is used by the app top-bar logo, More → About and the Print logo (on paper).
+  - Welcome page:
+    - logo (header + footer) → `/` or `/fr/`
+    - "Open AIMayday" → `/app/`
+    - help button → `/app/#/`. The app Home *is* the incident start ("What is happening?" + "Something's wrong").
+    - all other app links → `/app/#/…`
+- **Open incident:** `src/welcome/openIncident.ts`, loaded lazily (Dexie stays out of the first download). `Dexie.exists('aimayday')` runs first, so a visitor who never used the app gets no database (checked in Chrome: `indexedDB.databases()` is empty after visiting `/`). It then makes the same query as `OpenIncidents.tsx`. The line has its own dark patch, so it reads over any petal.
+- **Hero:** see DESIGN.md §6 "Front door and centred bloom". In short:
+  - Above 1024px: exact centre; text lower-left, capped at `min(34rem, 50vw − 5.5rem − left edge)`; the fade gets an upward mask.
+  - 1024px and below: bloom centred above the text, and its petals spill behind the text. That is a deviation from "exact centre", chosen because there the centre words would sit on the headline.
+  - `.w-hero__art .bloom` is absolute-filled with `overflow: visible` (the hero clips).
+- **Phone header:**
+  - row 1: logo, EN/FR, Menu (`aria-expanded`/`aria-controls`)
+  - row 2: the orange help button, full width
+  - the nav opens under it and closes when a link is picked
+  - 140px tall at 390px; "Open AIMayday" ends at 759px (≤ 844).
+- **Docs:** README (pages section), DEMO_SCRIPT (URLs `getaimayday.web.app/app/#/demo-setup`, the opening shot is `/` with the current hero; scenes, timing and narration unchanged), SUBMISSION (new "Links" section), DESIGN.md. Share images unchanged (they don't show the hero or a URL).
+- **Tests** (661, was 654):
+  - page paths in brand/theme/welcome tests
+  - forward.js first on `/`
+  - hosting redirects + rewrite + the check script's paths
+  - SW fallback, precache, registration
+  - manifest id/start_url/scope
+  - every welcome link to `/app/`
+  - logo/Home/About links
+  - open-incident query never creating the DB
+  - Menu button
+  - fade mask
+
+### Checks (final build)
+- vitest 661, tsc, oxlint clean; build with the secret guard and lab check.
+- `npm run check:hosting`: 11 paths pass. `/`, `/fr`, `/fr/`, `/app`, `/app/`, `/pack` and `/forward.js` → 200. `/welcome`, `/welcome/`, `/welcome/fr`, `/welcome/fr/` → one 301, then 200.
+- **`front22.mjs` (34 pass / 0 fail):**
+  - **Offline after visiting only `/`:** `/` (bloom, font, both screenshots), `/fr/`, `/app/` ("What is happening?"), `/#/pack` → `/app/#/pack`, and an unknown path → the app shell. **Welcome precaching works; no fallback was needed.**
+  - **Old links online:** `/#/lab`, `/#/demo-setup`, `/#/pack`, `/#/incident/<id>`, and typing `#/ready` on `/` all reach the same hash under `/app/`.
+  - **Open-incident line:** EN and FR, 24px from the top of the hero; Continue opens the incident.
+  - **Links:** app logo `/` (FR `/fr/`), Print `/`, Home `#/`. The help button opens the incident start in French from `/fr/`.
+  - **Manifest and install:** the manifest is correct and `/app/` is installable.
+  - **Phones:** EN/FR × light/dark at 390×844: "Open AIMayday" visible, the Menu works, 44px rows, no overflow, no console errors.
+- **`hero22.mjs` (77 pass / 0 fail):**
+  - desktop: bloom centre at 50% × 50% of the hero; phones: centred horizontally, text bottom-left; words clear of the text
+  - band and colours as in Session 21
+  - reduced motion, off-screen pause, keyboard and touch as before
+  - CPU 6.9% (1x) and 2.4% (4x)
+- **`contrast22.mjs`, worst frame:**
+  - Coverage: 9 widths (1920, 1440, 1280, 1100, 1025, 1024, 820, 390, 360) × light/dark × EN/FR = 144 readings, **all pass**.
+  - Worst: headline 13.19:1, orange phrase 4.40:1, intro 6.75:1, "See how it works" 8.46:1.
+  - *Gotcha:* the first run reported the intro at 1.25:1 at 1100×700. It was a measurement bug, not the page. Focusing the bloom (to pin the largest pose) scrolled the page 29px, and the script sampled screen pixels with page coordinates, so it hit the powder "Open AIMayday" button. The script now subtracts the scroll.
+- **App checks:** s4 62 pass, demo 0 fail, fallback 0 fail, pwa (installable, offline reload of `/app/` OK), DevTools Issues 0, CSP 0 violations, welcome15 / theme17 / logo18b / how19 0 fail. All scratch scripts now use `/app/#/…` for the app and `/`, `/fr/` for the welcome page.
+- **Lighthouse (accessibility / best practices / SEO 100 on every run):**
+
+  | Page | Performance, desktop | Performance, mobile |
+  |---|---|---|
+  | `/` | 100 | 100 |
+  | `/fr/` | 100 | 100 |
+  | `/app/` (Home, EN and FR) | 99 | 94 |
+
+  The app's 94 mobile score is the same as in earlier sessions.
+- **Screens:** `.brain/screens/session22/`
+  - desktop/phone × light/dark, with mid-breath frames
+  - FR desktop
+  - phone first screen (light and dark) and the open menu
+  - the open-incident line
+  - "How it works" on white
+  - reduced motion
+  - offline `/` and offline `/app/`
+
+**Commit:** this commit (Session 22). Not pushed, not deployed.
+
+**Next:** J pushes, deploys and tests (J TODO at the top).
 

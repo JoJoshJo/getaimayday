@@ -1,12 +1,13 @@
 /**
- * Session 15: the /welcome landing page (EN at /welcome/, FR at /welcome/fr/).
- * Separate from the app on purpose: someone in an emergency opens the app root and lands
- * on "Something's wrong", never on this page. Structure after developer.android.com/design
+ * Session 15: the welcome page. Session 22: the front door, EN at /, FR at /fr/ (was /welcome/);
+ * the app it opens lives at /app/.
+ * In an emergency the orange "Something's wrong right now? Get help" button (top of every
+ * screen size) and the installed app's icon go straight to the app's incident screen. Structure after developer.android.com/design
  * (header links, hero, three cards, two wide cards, a grid, two guide cards, link footer),
  * in AIMayday's own look (DESIGN.md Direction C).
  */
-import { ArrowRight, ExternalLink, ShieldCheck, Sparkles } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ArrowRight, ExternalLink, Menu, ShieldCheck, Sparkles } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { messages } from '../i18n/messages'
 import { ICON_STROKE, INCIDENT_ICON } from '../ui/icons'
 import { HowItWorks } from '../ui/HowItWorks'
@@ -23,7 +24,7 @@ const remember = (lang: WLang) => () => {
     // storage blocked: the app falls back to its default language
   }
 }
-const pageFor = (lang: WLang) => (lang === 'fr' ? '/welcome/fr/' : '/welcome/')
+const pageFor = (lang: WLang) => (lang === 'fr' ? '/fr/' : '/')
 const shot = (id: string, lang: WLang) => `/welcome/shots/${id}-${lang}.jpg`
 
 function Ext({ href, children }: { href: string; children: ReactNode }) {
@@ -51,6 +52,17 @@ export function Welcome({ lang }: { lang: WLang }) {
   const c = copy[lang]
   const m = messages[lang]
   const toApp = remember(lang)
+  // Session 22: the phone header keeps the section links behind a Menu button.
+  const [menu, setMenu] = useState(false)
+  // Session 22: an open incident on this device → a calm line at the top of the hero.
+  const [openId, setOpenId] = useState<string | null>(null)
+  useEffect(() => {
+    let live = true
+    void import('./openIncident').then(({ latestOpenIncident }) => latestOpenIncident()).then((id) => live && setOpenId(id))
+    return () => {
+      live = false
+    }
+  }, [])
   const [before, after] = c.heroTitle.split(c.heroAccent)
   return (
     <>
@@ -66,14 +78,19 @@ export function Welcome({ lang }: { lang: WLang }) {
             <a className="w-logo" href={pageFor(lang)}>
               <LogoWordmark />
             </a>
-            <nav className="w-nav" aria-label={c.nav.label}>
+            {/* Session 22: on phones the section links sit behind this button (hidden on wider screens). */}
+            <button type="button" className="w-menu" aria-expanded={menu} aria-controls="w-nav" onClick={() => setMenu(!menu)}>
+              <Menu aria-hidden="true" size={20} strokeWidth={ICON_STROKE} />
+              {c.menu}
+            </button>
+            <nav id="w-nav" className="w-nav" data-open={menu || undefined} aria-label={c.nav.label} onClick={() => setMenu(false)}>
               <a href="#how">{c.nav.how}</a>
               <a href="#incidents">{c.nav.incidents}</a>
               <a href="#privacy">{c.nav.privacy}</a>
               <a href="#ai">{c.nav.ai}</a>
             </nav>
             <div className="w-header__end">
-              <a className="w-help" href="/#/" onClick={toApp}>
+              <a className="w-help" href="/app/#/" onClick={toApp}>
                 {c.help}
               </a>
               <LangLinks lang={lang} label={c.langLabel} />
@@ -84,6 +101,17 @@ export function Welcome({ lang }: { lang: WLang }) {
 
       <main id="main">
         <section className="w-hero w-band" data-theme="dark" aria-labelledby="hero-title">
+          {openId && (
+            <div className="w-page w-hero__notice">
+              <p className="w-notice">
+                {c.openIncident.text}
+                <span aria-hidden="true"> · </span>
+                <a href={`/app/#/incident/${openId}`} onClick={toApp}>
+                  {c.openIncident.go}
+                </a>
+              </p>
+            </div>
+          )}
           <div className="w-page w-hero__inner">
             <div className="w-hero__text">
               <h1 id="hero-title">
@@ -93,7 +121,7 @@ export function Welcome({ lang }: { lang: WLang }) {
               </h1>
               <p className="w-lead">{c.heroIntro}</p>
               <div className="w-actions">
-                <a className="w-btn" href="/#/" onClick={toApp}>
+                <a className="w-btn" href="/app/" onClick={toApp}>
                   {c.open}
                 </a>
                 <a className="w-link" href="#how">
@@ -114,7 +142,7 @@ export function Welcome({ lang }: { lang: WLang }) {
           <section id="how" className="w-section" aria-labelledby="how-title">
             <h2 id="how-title">{c.howTitle}</h2>
             {/* Session 19: the pinned note cards (was three icon cards). */}
-            <HowItWorks text={(k) => m[k]} href={{ ready: '/#/ready', incident: '/#/incidents', online: '#documents' }} onOpen={toApp} />
+            <HowItWorks text={(k) => m[k]} href={{ ready: '/app/#/ready', incident: '/app/#/incidents', online: '#documents' }} onOpen={toApp} />
           </section>
 
           <section className="w-section" aria-label={`${c.wide[0].title}. ${c.wide[1].title}`}>
@@ -140,7 +168,7 @@ export function Welcome({ lang }: { lang: WLang }) {
                 const Icon = INCIDENT_ICON[id]
                 return (
                   <li key={id}>
-                    <a className="w-tile" data-tone={id} href="/#/print" onClick={toApp}>
+                    <a className="w-tile" data-tone={id} href="/app/#/print" onClick={toApp}>
                       <span className="w-eyebrow">{c.eyebrow}</span>
                       <span className="w-tile__title">
                         <Icon className="w-tile__icon" aria-hidden="true" size={24} strokeWidth={ICON_STROKE} />
@@ -202,17 +230,17 @@ export function Welcome({ lang }: { lang: WLang }) {
               <h2 className="w-footer__h">{c.footer.product}</h2>
               <ul>
                 <li>
-                  <a href="/#/" onClick={toApp}>
+                  <a href="/app/#/" onClick={toApp}>
                     {c.footer.links.app}
                   </a>
                 </li>
                 <li>
-                  <a href="/#/ready" onClick={toApp}>
+                  <a href="/app/#/ready" onClick={toApp}>
                     {c.footer.links.ready}
                   </a>
                 </li>
                 <li>
-                  <a href="/#/print" onClick={toApp}>
+                  <a href="/app/#/print" onClick={toApp}>
                     {c.footer.links.print}
                   </a>
                 </li>

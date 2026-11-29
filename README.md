@@ -75,7 +75,9 @@ Chrome's built-in Gemini Nano. No flags are needed in current Chrome on a capabl
 
 ## Deploy (Firebase Hosting)
 
-`firebase.json` serves `dist/` as a single-page app on site `getaimayday`, with `sw.js` never cached, hashed assets cached for a year, and a strict Content-Security-Policy plus security headers (each allowed origin is explained in `.brain/SESSION_HANDOFF.md`, Session 5). `npm run preview` serves the same headers.
+**Pages (Session 22):** the welcome page is the front door at `/` (French at `/fr/`), and the app lives at **`/app/`** with its hash routes (`/app/#/incident/<id>`, `/app/#/lab`, `/app/#/demo-setup`). Old links like `/#/lab` are forwarded to `/app/#/lab` by `public/forward.js`; old `/welcome/` and `/welcome/fr/` paths redirect (301) to `/` and `/fr/`. One service worker (scope `/`) precaches both, so `/` and `/app/` open offline; the installed app's icon opens `/app/`.
+
+`firebase.json` serves `dist/` on site `getaimayday` (any unknown path opens the app), with `sw.js` never cached, hashed assets cached for a year, and a strict Content-Security-Policy plus security headers (each allowed origin is explained in `.brain/SESSION_HANDOFF.md`, Session 5). `npm run preview` serves the same headers.
 
 ```bash
 npm run build

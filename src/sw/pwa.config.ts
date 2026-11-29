@@ -18,8 +18,11 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     short_name: 'AIMayday',
     description: 'Offline incident response helper for small businesses.',
     lang: 'en',
-    start_url: '/',
-    scope: '/',
+    // Session 22: the home-screen icon opens the app (/app/), not the welcome page (/).
+    // id stays '/' (what it was when start_url was '/'), so existing installs remain the same app.
+    id: '/',
+    start_url: '/app/',
+    scope: '/app/',
     display: 'standalone',
     background_color: tokens.color.paper.bg,
     // The pages also carry theme-color per light/dark scheme (white / near-black).
@@ -36,16 +39,17 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     // Don't add "webmanifest" here: the plugin already precaches it, and a
     // duplicate entry with a different revision makes Workbox throw silently
     // inside sw.js → service worker activates with an EMPTY cache (no offline).
-    globPatterns: ['**/*.{js,css,html,svg,png,ico,json,woff2}'],
+    // Session 22: plus the four /welcome screenshots, so the welcome page is complete offline.
+    globPatterns: ['**/*.{js,css,html,svg,png,ico,json,woff2}', 'welcome/shots/*.jpg'],
     // Fonts: only latin + latin-ext subsets are precached (EN/FR need nothing
     // else). Other subsets are still referenced by the @font-face CSS but only
     // download if such characters ever appear. .woff (non-2) is never cached.
     // public/og/ = share images for link previews (Session 18b): never needed offline.
     // public/lab/ = spike S2 test images for the hidden /#/lab page: never precached.
-    globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,math,symbols,canadian-aboriginal,cherokee,nushu,syriac,tifinagh,adlam,symbols2,old-permic}-*.woff2', '**/lab/**', '**/welcome/**', '**/og/**'],
-    navigateFallback: '/index.html',
-    // Session 15: /welcome is a separate landing page, served from the network, never the app shell.
-    navigateFallbackDenylist: [/^\/welcome(\/|$)/],
+    globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,math,symbols,canadian-aboriginal,cherokee,nushu,syriac,tifinagh,adlam,symbols2,old-permic}-*.woff2', '**/lab/**', '**/og/**'],
+    // Session 22: / and /fr/ are the welcome pages (precached, served as themselves); any other
+    // navigation offline opens the app shell, now at /app/.
+    navigateFallback: '/app/index.html',
     cleanupOutdatedCaches: true,
   },
   devOptions: {

@@ -4,6 +4,12 @@ Written for J to edit in his own words. Every fact below is something that was b
 
 ---
 
+## Links
+
+- Welcome page (the front door): https://getaimayday.web.app/ (French: https://getaimayday.web.app/fr/)
+- The app: https://getaimayday.web.app/app/ (installs as a PWA; the home-screen icon opens the app directly)
+- Code: https://github.com/JoJoshJo/getaimayday
+
 ## Tagline
 
 Calm, step-by-step help when a small business gets hit by ransomware, fraud or an outage, even with no internet and no AI.

@@ -16,7 +16,7 @@ import { tokens } from '../src/ui/tokens'
 
 const ROOT = join(__dirname, '..')
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
-const PAGES = ['index.html', 'welcome/index.html', 'welcome/fr/index.html']
+const PAGES = ['app/index.html', 'index.html', 'fr/index.html'] // Session 22: app at /app/, welcome at / and /fr/
 
 /** A tiny <html> element and localStorage, enough for theme.js and theme.ts. */
 function fakeDom(stored: Record<string, string> = {}, blocked = false) {
@@ -73,8 +73,11 @@ describe('every page loads it first, as an external script (CSP unchanged)', () 
       const html = read(p)
       const head = html.slice(0, html.indexOf('</head>'))
       expect(head).toContain('<script src="/theme.js"></script>')
-      // First script on the page, before the stylesheet and app scripts Vite adds.
-      expect(html.indexOf('<script')).toBe(html.indexOf('<script src="/theme.js">'))
+      // First script on the page, before the stylesheet and app scripts Vite adds. Session 22: on
+      // the front door (/) the tiny old-link forward runs just before it (it may leave the page).
+      const first = p === 'index.html' ? '<script src="/forward.js">' : '<script src="/theme.js">'
+      expect(html.indexOf('<script')).toBe(html.indexOf(first))
+      expect(html.indexOf('<script src="/theme.js">')).toBeLessThan(html.indexOf('<script type="module"'))
       // No inline script anywhere: every <script> has a src.
       expect(html.match(/<script(?![^>]*\ssrc=)[^>]*>/g)).toBeNull()
     })

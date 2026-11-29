@@ -38,7 +38,7 @@ describe('/welcome copy follows the anti-slop rules (EN + FR)', () => {
   })
   it('Session 19: "How it works" is the shared pinned-card component (the three icon cards are gone)', () => {
     const w = read('src/welcome/Welcome.tsx')
-    expect(w).toMatch(/<HowItWorks text=\{\(k\) => m\[k\]\} href=\{\{ ready: '\/#\/ready', incident: '\/#\/incidents', online: '#documents' \}\} onOpen=\{toApp\} \/>/)
+    expect(w).toMatch(/<HowItWorks text=\{\(k\) => m\[k\]\} href=\{\{ ready: '\/app\/#\/ready', incident: '\/app\/#\/incidents', online: '#documents' \}\} onOpen=\{toApp\} \/>/)
     expect(w).toMatch(/<h2 id="how-title">\{c\.howTitle\}<\/h2>/)
     expect('cards' in copy.en).toBe(false)
   })
@@ -56,26 +56,77 @@ describe('/welcome pages', () => {
     expect(src).not.toMatch(/from 'zod'/)
     expect(src).not.toMatch(/^import \{[^}]*\} from '\.\.\/plans/m) // type-only imports are fine
   })
-  for (const [file, lang] of [['welcome/index.html', 'en'], ['welcome/fr/index.html', 'fr']] as const)
+  for (const [file, lang] of [['index.html', 'en'], ['fr/index.html', 'fr']] as const)
     it(`${file}: lang, title, description, canonical, hreflang, Open Graph`, () => {
       const h = read(file)
       expect(h).toContain(`<html lang="${lang}">`)
       expect(h).toMatch(/<title>AIMayday[^<]+<\/title>/)
       expect(h).toMatch(/<meta name="description" content="[^"]{50,}"/)
-      expect(h).toMatch(/rel="canonical" href="https:\/\/getaimayday\.web\.app\/welcome\//)
+      expect(h).toContain(`rel="canonical" href="https://getaimayday.web.app/${lang === 'fr' ? 'fr/' : ''}"`)
       for (const p of ['og:title', 'og:description', 'og:url', 'og:image', 'og:locale']) expect(h).toContain(`property="${p}"`)
       expect(h).toContain('hreflang="fr"')
       expect(h).not.toMatch(/https:\/\/fonts\.|<style|style="/) // CSP: no external fonts, no inline styles
     })
-  it('the service worker never serves the app shell for /welcome and does not precache it', () => {
-    expect(pwaOptions.workbox?.navigateFallbackDenylist?.some((r) => r.test('/welcome/') && r.test('/welcome') && r.test('/welcome/fr/'))).toBe(true)
-    expect(pwaOptions.workbox?.navigateFallbackDenylist?.some((r) => r.test('/'))).toBe(false)
-    expect(pwaOptions.workbox?.globIgnores).toContain('**/welcome/**')
+  it('Session 22: the service worker precaches the welcome page and falls back to the app (now /app/)', () => {
+    const wb = pwaOptions.workbox!
+    expect(wb.navigateFallback).toBe('/app/index.html')
+    expect(wb.navigateFallbackDenylist).toBeUndefined()
+    expect(wb.globIgnores).not.toContain('**/welcome/**') // the welcome screenshots are precached
+    expect(wb.globPatterns).toContain('welcome/shots/*.jpg')
+    expect(read('src/welcome/entry.tsx')).toMatch(/registerSW\(\{ immediate: true \}\)/)
   })
-  it('the app root stays the incident screen: /welcome is only linked from More', () => {
+  it('Session 22: the installed app opens /app/, and stays the same app as before (id /)', () => {
+    const m = pwaOptions.manifest as { id: string; start_url: string; scope: string }
+    expect([m.id, m.start_url, m.scope]).toEqual(['/', '/app/', '/app/'])
+  })
+  it('Session 22: pages: welcome at / and /fr/, the app at /app/', () => {
+    const v = read('vite.config.ts')
+    expect(v).toMatch(/input: \{ welcome: 'index\.html', welcomeFr: 'fr\/index\.html', app: 'app\/index\.html' \}/)
+    expect(read('index.html')).toContain('src="/src/welcome/entry.tsx"')
+    expect(read('fr/index.html')).toContain('src="/src/welcome/entry.tsx"')
+    expect(read('app/index.html')).toContain('src="/src/main.tsx"')
+    expect(read('app/index.html')).not.toMatch(/welcome/)
+  })
+  it('Session 22: old links /#/… forward to /app/#/… (before paint, on load and on hash change)', () => {
+    const h = read('index.html')
+    expect(h.indexOf('<script src="/forward.js"></script>')).toBeGreaterThan(0)
+    expect(h.indexOf('<script src="/forward.js"></script>')).toBeLessThan(h.indexOf('<script src="/theme.js"></script>'))
+    const f = read('public/forward.js')
+    expect(f).toMatch(/if \(location\.hash\.indexOf\('#\/'\) === 0\) location\.replace\('\/app\/' \+ location\.hash\)/)
+    expect(f).toMatch(/addEventListener\('hashchange', aimaydayForward\)/)
+    // The page's own anchors never start with "#/", so they are never forwarded.
+    for (const m of read('src/welcome/Welcome.tsx').matchAll(/href="(#[^"]*)"/g)) expect(m[1]).not.toMatch(/^#\//)
+  })
+  it('Session 22: every way into the app from the welcome page goes to /app/', () => {
+    const w = read('src/welcome/Welcome.tsx').replace(/\/\*[\s\S]*?\*\/|\{\/\*[\s\S]*?\*\/\}/g, '')
+    expect(w).not.toMatch(/href="\/#|'\/#|\/welcome\/(?!shots\/)/)
+    expect(w).toMatch(/<a className="w-help" href="\/app\/#\/" onClick=\{toApp\}>/) // straight to the incident start
+    expect(w).toMatch(/<a className="w-btn" href="\/app\/" onClick=\{toApp\}>/)
+    expect(w).toMatch(/const pageFor = \(lang: WLang\) => \(lang === 'fr' \? '\/fr\/' : '\/'\)/)
+  })
+  it('Session 22: the logo goes to the welcome page everywhere; Home stays the app Home', () => {
     const app = read('src/App.tsx')
-    expect(app).toMatch(/href=\{lang === 'fr' \? '\/welcome\/fr\/' : '\/welcome\/'\}>\{t\('nav\.about'\)\}/)
-    expect(read('index.html')).not.toMatch(/welcome/)
+    expect(app).toMatch(/<a className="topbar__home" href=\{welcomeHref\(lang\)\}>/)
+    expect(app).toMatch(/<a href="#\/" aria-current=\{cur\('\/'\)\}>\s*\{t\('nav\.home'\)\}/)
+    expect(app).toMatch(/<a href=\{welcomeHref\(lang\)\}>\{t\('nav\.about'\)\}<\/a>/)
+    expect(read('src/app/router.ts')).toMatch(/export const welcomeHref = \(lang: string\) => \(lang === 'fr' \? '\/fr\/' : '\/'\)/)
+    expect(read('src/welcome/Welcome.tsx').match(/<a className="w-logo" href=\{pageFor\(lang\)\}>/g)).toHaveLength(2)
+  })
+  it('Session 22: open incident line reads the app database without ever creating it', () => {
+    const o = read('src/welcome/openIncident.ts')
+    expect(o).toMatch(/if \(!\(await Dexie\.exists\(db\.name\)\)\) return null/)
+    expect(o).toMatch(/db\.incidents\.where\('status'\)\.equals\('open'\)\.reverse\(\)\.sortBy\('started_at'\)/)
+    expect(read('src/features/log/OpenIncidents.tsx')).toMatch(/db\.incidents\.where\('status'\)\.equals\('open'\)\.reverse\(\)\.sortBy\('started_at'\)/)
+    const w = read('src/welcome/Welcome.tsx')
+    expect(w).toMatch(/import\('\.\/openIncident'\)/) // lazy: Dexie is not in the first download
+    expect(w).toMatch(/href=\{`\/app\/#\/incident\/\$\{openId\}`\}/)
+    expect(copy.en.openIncident).toEqual({ text: 'You have an open incident', go: 'Continue' })
+    expect(copy.fr.openIncident).toEqual({ text: 'Vous avez un incident en cours', go: 'Continuer' })
+  })
+  it('Session 22: phone header: the section links behind a Menu button', () => {
+    const w = read('src/welcome/Welcome.tsx')
+    expect(w).toMatch(/<button type="button" className="w-menu" aria-expanded=\{menu\} aria-controls="w-nav"/)
+    expect(w).toMatch(/<nav id="w-nav" className="w-nav" data-open=\{menu \|\| undefined\}/)
   })
   it('orange on /welcome: the header help button, plus the Session 21 decorative accents only', () => {
     const css = read('src/welcome/welcome.css').replace(/\/\*[\s\S]*?\*\//g, '')

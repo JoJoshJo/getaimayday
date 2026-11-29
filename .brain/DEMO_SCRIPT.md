@@ -10,7 +10,7 @@ All data on screen is fake (Sunrise Dental, Riverdale GA, 555-01xx). The "Demo d
 - **Orange only on danger:** the **Something's wrong** button (orange with dark text) and the **Avoid** notes (pale peach with an orange bar on the left and an orange "Avoid" label). Nothing else is orange.
 - **Icons:** one thin line icon per incident, all in the same teal (the ransomware lock is teal, not navy).
 - **Done:** **Mark done** is an outlined pill with a round check. Ticked, the check turns green and a small green "Logged" time appears. Progress is a row of segments, green when done.
-- **Logo:** the lighthouse (teal tower, dark roof, white band, powder-blue beams) next to **AI**Mayday, "AI" in teal. It is in the top bar, on /welcome, on the printed plans and in the browser tab.
+- **Logo:** the lighthouse (teal tower, dark roof, white band, powder-blue beams) next to **AI**Mayday, "AI" in teal. It is in the top bar, on the welcome page (`/`), on the printed plans and in the browser tab. Everywhere it links to the welcome page; "Home" in the app's top bar opens the app Home.
 - **Top bar:** logo · **Home · Get ready · Incidents · Contacts · More** (Offline Pack, Setup and About AIMayday are under **More**), the status chip, EN/FR, then a round theme button. On phones the theme choice is under **More → Theme**.
 - **Theme:** set **Light** before filming (theme button → **Light**; on a phone **More → Theme → Light**) so every shot matches, whatever the computer's own setting.
 - Anything filmed before Session 18b shows old colours (brown-grey, navy, red-orange) or the life-buoy logo: film it again.
@@ -24,24 +24,24 @@ Two machines:
 - **Machine A, "the capable one"**: desktop Chrome with on-device AI (Gemini Nano) downloaded. Check **Get ready → On-device AI = Ready**. Used for scenes 3, 4 and 5.
 - **Machine B, "the office laptop"**: any laptop **without** on-device AI (Get ready says "Not available on this device. That is fine"). Used for scenes 6 and 6b.
 
-On both, on the live site (`getaimayday.web.app`, after the J TODO deploy steps, so App Check works):
+On both, on the live site (after the J TODO deploy steps, so App Check works). Since Session 22 the welcome page is the front door at `getaimayday.web.app/` and the app lives at `getaimayday.web.app/app/` (old `/#/…` links still forward to it):
 
-1. Open `#/demo-setup` → **Load demo data**. Sunrise Dental and 6 fake contacts appear.
+1. Open `getaimayday.web.app/app/#/demo-setup` → **Load demo data**. Sunrise Dental and 6 fake contacts appear.
 2. Go to **More → Offline Pack** → build it (preview, then Send). Wait until it says English and French answers are saved (J's live build: 133 EN, 114 FR). If a part says "Busy, trying again", let it finish; if any part is listed as not built, press **Retry failed parts**. This is a real cloud build; do not fake it.
 3. Open the app once more, then turn Wi-Fi off and reload: it must open. Turn Wi-Fi back on.
 4. Have the fake ransom note ready as a photo on Machine A: `public/lab/s2-4.png` on a second screen or printed, plus a phone or webcam photo of it saved to the desktop. It says "FAKE TEST IMAGE" in the corner; keep that in.
 5. Close every incident (**Incidents** in the top bar → open each → **Close incident** → **Yes, close it**) so the home screen is clean.
 6. Browser zoom 125 %, window about 1280 × 800, hide bookmarks bar, Do Not Disturb on.
-7. Theme **Light** on both machines. Open a tab on `getaimayday.web.app/welcome/` for the opening shot (it follows the same Light choice).
+7. Theme **Light** on both machines. Open a tab on `getaimayday.web.app/` (the welcome page) for the opening shot. Its top band is always dark; the rest follows the Light choice. Close every incident first (step 5), or the welcome page shows "You have an open incident · Continue" at the top of the hero.
 
-After filming: `#/demo-setup` → **Delete all local data**.
+After filming: `getaimayday.web.app/app/#/demo-setup` → **Delete all local data**.
 
 ---
 
 ## Scenes
 
 ### 1 · The problem · 0:00 to 0:15
-- **On screen:** opening shot (first 2 to 3 seconds): `/welcome` in Light theme, top of the page: the lighthouse logo and AIMayday at top left, the line drawing (phone checklist, line lighthouse, crossed-out Wi-Fi) and "Calm help for a bad day at work", the orange **Something's wrong right now? Get help** button at top right. Then slow pan over a small dental front desk (or stock-free shot of your own desk), then a computer screen showing the fake ransom note.
+- **On screen:** opening shot (first 2 to 3 seconds): the welcome page (`/`), top of the page: a dark band with the lighthouse logo and AIMayday at top left and the orange **Something's wrong right now? Get help** button at top right; a large teal flower slowly breathing in the centre ("Breathe in", "Hold", "Breathe out"); "Calm help for a **bad day** at work" in the lower-left, with "bad day" in orange. Then slow pan over a small dental front desk (or stock-free shot of your own desk), then a computer screen showing the fake ransom note.
 - **J says:** "Monday morning. A small dental office. Six people, no IT department. And this is on the front desk computer. Files locked. A note asking for bitcoin. What do you do first?"
 - **Proves:** who it is for (small business, no IT), the ransomware problem.
 

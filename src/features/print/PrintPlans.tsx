@@ -10,6 +10,7 @@ import { getPlan, rawPlans } from '../../plans'
 import type { PlanStep } from '../../plans/schema'
 import { store } from '../../storage/localAdapter'
 import { Wordmark } from '../../ui/components'
+import { welcomeHref } from '../../app/router'
 import { ContactsCard } from '../contacts/ContactsCard'
 import { useSetup } from '../setup/useSetup'
 
@@ -27,7 +28,10 @@ export function PrintPlans() {
     <div className="screen printplans">
       {/* Session 18b: the logo on paper (the top bar is not printed). */}
       <p className="printonly printplans__brand">
-        <Wordmark />
+        {/* Session 22: like everywhere else, the logo links to the welcome page. */}
+        <a href={welcomeHref(lang)}>
+          <Wordmark />
+        </a>
       </p>
       <div className="noprint">
         <p className="kicker mono">{t('setup.kicker')}</p>

@@ -1,5 +1,5 @@
 /**
- * Session 15: text of the /welcome landing page (EN + FR). Kept out of the app's i18n
+ * Session 15: text of the welcome page (EN at /, FR at /fr/ since Session 22; was /welcome/). Kept out of the app's i18n
  * messages so the app bundle does not grow. Same copy rules (tests/welcome.test.ts):
  * no em dashes, no "!", no buzzwords, no emoji, no invented numbers or claims.
  * Every privacy and AI statement here was checked against the code (see SESSION_HANDOFF
@@ -26,6 +26,8 @@ export const copy = {
     nav: { how: 'How it works', incidents: 'Incidents', privacy: 'Privacy', ai: 'How the AI works', label: 'Sections' },
     langLabel: 'Language',
     help: "Something's wrong right now? Get help",
+    menu: 'Menu', // Session 22: the phone header's button for the section links
+    openIncident: { text: 'You have an open incident', go: 'Continue' }, // Session 22: only when this device has one
     heroTitle: 'Calm help for a bad day at work',
     heroAccent: 'bad day', // Session 21: the one orange word(s) in the headline, a substring of heroTitle
     heroIntro: 'A step-by-step guide for when a cyber attack hits your small business, and it keeps working when your internet is down.',
@@ -64,6 +66,8 @@ export const copy = {
     nav: { how: 'Comment ça marche', incidents: 'Incidents', privacy: 'Confidentialité', ai: 'Comment fonctionne l’IA', label: 'Sections' },
     langLabel: 'Langue',
     help: 'Un problème en ce moment ? Obtenir de l’aide',
+    menu: 'Menu',
+    openIncident: { text: 'Vous avez un incident en cours', go: 'Continuer' },
     heroTitle: 'Une aide calme pour une mauvaise journée au travail',
     heroAccent: 'mauvaise journée',
     heroIntro: 'Un guide étape par étape pour quand une cyberattaque frappe votre petite entreprise, qui fonctionne même sans internet.',

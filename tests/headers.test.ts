@@ -64,13 +64,22 @@ describe('hosting URLs (Session 15b)', () => {
   it('no redirect can send a URL to itself (Hosting ignores the trailing slash when matching)', () => {
     for (const r of fb.hosting.redirects ?? []) expect(strip(r.destination)).not.toBe(strip(r.source))
   })
-  it('/welcome needs no custom redirect, and trailingSlash is left unset', () => {
-    expect(JSON.stringify(fb.hosting.redirects ?? [])).not.toMatch(/welcome/)
+  it('Session 22: old /welcome paths redirect once to the new front door; trailingSlash is left unset', () => {
+    expect(fb.hosting.redirects).toEqual([
+      { source: '/welcome/fr', destination: '/fr/', type: 301 },
+      { source: '/welcome', destination: '/', type: 301 },
+    ])
+    // No destination is itself a redirect source (no chains, no loops).
+    const sources = fb.hosting.redirects.map((r: { source: string }) => strip(r.source))
+    for (const r of fb.hosting.redirects) expect(sources).not.toContain(strip(r.destination))
     expect(fb.hosting.trailingSlash).toBeUndefined()
   })
-  it('the hosting check script covers the landing pages and the app', () => {
+  it('Session 22: any other path opens the app (now at /app/)', () => {
+    expect(fb.hosting.rewrites).toEqual([{ source: '**', destination: '/app/index.html' }])
+  })
+  it('the hosting check script covers the front door, the app and the old paths', () => {
     const s = readFileSync(join(__dirname, '..', 'scripts', 'check-hosting.mjs'), 'utf8')
-    for (const p of ["'/'", "'/welcome'", "'/welcome/'", "'/welcome/fr'", "'/welcome/fr/'"]) expect(s).toContain(`path: ${p}`)
+    for (const p of ["'/'", "'/fr'", "'/fr/'", "'/app'", "'/app/'", "'/welcome'", "'/welcome/'", "'/welcome/fr'", "'/welcome/fr/'", "'/pack'", "'/forward.js'"]) expect(s).toContain(`path: ${p}`)
     expect(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')).toMatch(/"check:hosting": "node scripts\/check-hosting\.mjs"/)
   })
 })

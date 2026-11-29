@@ -13,14 +13,25 @@
  */
 import { spawn } from 'node:child_process'
 
+// Session 22: the welcome page is the front door (/ and /fr/), the app lives at /app/, and the
+// old /welcome paths redirect there in one hop.
+const WELCOME_EN = /calm, step-by-step help/
+const WELCOME_FR = /une aide calme/
+const APP = /<title>AIMayday<\/title>/
 const CHECKS = [
-  { path: '/', title: /<title>AIMayday<\/title>/ },
-  { path: '/welcome', title: /calm, step-by-step help/ },
-  { path: '/welcome/', title: /calm, step-by-step help/ },
-  { path: '/welcome/fr', title: /une aide calme/ },
-  { path: '/welcome/fr/', title: /une aide calme/ },
-  // the SPA rewrite still serves the app for any other path (hash routes like /#/lab live under /)
-  { path: '/pack', title: /<title>AIMayday<\/title>/ },
+  { path: '/', title: WELCOME_EN },
+  { path: '/fr', title: WELCOME_FR },
+  { path: '/fr/', title: WELCOME_FR },
+  { path: '/app', title: APP },
+  { path: '/app/', title: APP },
+  // old landing-page paths: one 301 to the new front door
+  { path: '/welcome', title: WELCOME_EN },
+  { path: '/welcome/', title: WELCOME_EN },
+  { path: '/welcome/fr', title: WELCOME_FR },
+  { path: '/welcome/fr/', title: WELCOME_FR },
+  // any other path still opens the app (old hash links like /#/lab are forwarded by /forward.js)
+  { path: '/pack', title: APP },
+  { path: '/forward.js', title: /location\.replace\('\/app\/' \+ location\.hash\)/ },
 ]
 const MAX_REDIRECTS = 1
 

@@ -8,10 +8,22 @@
       "**/node_modules/**"
     ],
     "cleanUrls": true,
+    "redirects": [
+      {
+        "source": "/welcome/fr",
+        "destination": "/fr/",
+        "type": 301
+      },
+      {
+        "source": "/welcome",
+        "destination": "/",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "**",
-        "destination": "/index.html"
+        "destination": "/app/index.html"
       }
     ],
     "headers": [

@@ -33,3 +33,9 @@ export function useRoute(): Route {
 export function navigate(path: string): void {
   window.location.hash = path
 }
+
+/**
+ * Session 22: the welcome page is the front door (EN at /, FR at /fr/); the app lives at /app/.
+ * The logo in the app links here; "Home" in the nav stays the app Home (#/).
+ */
+export const welcomeHref = (lang: string) => (lang === 'fr' ? '/fr/' : '/')

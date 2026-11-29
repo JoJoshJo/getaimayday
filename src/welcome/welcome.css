@@ -157,6 +157,26 @@ a:not([class]) {
   background: var(--color-bg2);
 }
 
+.w-menu {
+  display: none; /* phones only (≤760px) */
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-tap);
+  padding: 0 var(--space-3);
+  border: var(--border-hair) solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--type-small);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.w-menu:hover {
+  background: var(--color-bg2);
+}
+
 .w-header__end {
   display: flex;
   align-items: center;
@@ -218,16 +238,26 @@ a:not([class]) {
   position: relative;
   isolation: isolate;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end; /* Session 22: the text sits in the lower-left corner */
   min-height: 85vh;
   overflow: hidden;
 }
 
-/* The bloom's box: the right of the hero, so its centre sits about 65% across. */
+/* Session 22: the bloom's box is the whole hero, so the flower sits in its exact centre.
+   (Session 21: the right 70%, centre about 65% across.) */
 .w-hero__art {
   position: absolute;
-  inset: 0 0 0 30%;
+  inset: 0;
   z-index: 0;
+}
+
+/* The bloom fills its box; its petals may spill out of it (the hero clips them). */
+.w-hero__art .bloom {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  overflow: visible;
 }
 
 .w-hero__inner {
@@ -235,8 +265,41 @@ a:not([class]) {
   z-index: 2;
   width: 100%;
   padding-top: var(--space-9);
-  padding-bottom: var(--space-9);
+  padding-bottom: var(--space-8);
   pointer-events: none; /* the bloom keeps its pointer play around the text */
+}
+
+/* Session 22: "You have an open incident · Continue", top of the hero, on its own solid patch. */
+.w-hero__notice {
+  position: absolute;
+  top: var(--space-5);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.w-notice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+  margin: 0;
+  padding: 0 var(--space-4);
+  border: var(--border-hair) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--type-small);
+  pointer-events: auto;
+}
+
+.w-notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-tap);
+  color: var(--color-brand);
+  font-weight: var(--weight-semibold);
 }
 
 .w-hero h1 {
@@ -256,22 +319,27 @@ a:not([class]) {
   position: relative;
   display: grid;
   gap: var(--space-5);
-  max-width: 34rem;
+  /* Session 22: the text always ends 5.5rem left of the hero's centre, so it never meets the
+     breathing words in the middle of the bloom (34rem at most; the second term is the
+     distance from the text's left edge, set by .w-page, to the centre minus 5.5rem). */
+  max-width: min(34rem, calc(50vw - 5.5rem - max(var(--space-5), (100vw - var(--size-page)) / 2 + var(--space-5))));
   pointer-events: auto;
 }
 
 /* The fade between the bloom and the text, sized from the text block itself (not the hero)
-   so it always covers the whole text column: the hero colour at 88% from the left edge to
-   1rem past the text, then nothing 14rem past it. Behind the text, above the bloom (z-index -1
-   inside .w-hero__inner). 88%, not ~70%: at 70% the orange phrase fell under 3:1 over the
-   brightest frame. */
+   so it always covers the whole text: the hero colour at 88% from the left edge to 1rem past
+   the text, then nothing 14rem past it; the mask fades it out upward the same way (nothing
+   10rem above the text, full from 1rem above). So only the corner behind the text darkens,
+   not half the flower. Behind the text, above the bloom (z-index -1 inside .w-hero__inner).
+   88%, not ~70%: at 70% the orange phrase fell under 3:1 over the brightest frame (Session 21). */
 .w-hero__text::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -100vh -14rem -100vh -100vw;
+  inset: -10rem -14rem -100vh -100vw;
   pointer-events: none;
   background: linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 88%, transparent) calc(100% - 13rem), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, var(--color-bg) 9rem);
 }
 
 .w-lead {
@@ -516,24 +584,32 @@ a:not([class]) {
   justify-items: start;
 }
 
-/* ---- Hero on tablets, small laptops and phones (≤1200px): bloom on top, text at the bottom ---- */
-@media (max-width: 1200px) {
+/* ---- Hero on tablets and phones (≤1024px): the bloom centred in the space above the text ----
+   (exact centre would put "Breathe in" on the headline; the text is too wide here to step
+   around it). The petals still spill behind the text, over the fade. */
+@media (max-width: 1024px) {
   .w-hero {
-    align-items: flex-end;
     min-height: 80vh;
   }
   .w-hero__art {
-    inset: 0 0 30% 0;
+    position: relative;
+    inset: auto;
+    order: -1;
+    flex: 1 1 auto;
+    min-height: 13rem;
   }
-  /* Room for the bloom above the text: the text starts at least 30vh down. */
   .w-hero__inner {
-    padding-top: max(var(--space-7), 30vh);
+    padding-top: 0;
     padding-bottom: var(--space-7);
+  }
+  .w-hero__text {
+    max-width: 34rem;
   }
   /* The fade rises from the bottom: nothing 10rem above the text, 88% from 1rem above it down. */
   .w-hero__text::before {
     inset: -10rem -100vw -100vh -100vw;
     background: linear-gradient(180deg, transparent 0, color-mix(in srgb, var(--color-bg) 88%, transparent) 9rem);
+    mask-image: none;
   }
 }
 
@@ -552,14 +628,39 @@ a:not([class]) {
   .w-grid--2 {
     grid-template-columns: minmax(0, 1fr);
   }
-  .w-header__end {
-    margin-left: 0;
-    width: 100%;
-    justify-content: space-between;
+  /* Session 22: compact phone header. Row 1: logo, EN/FR, Menu. Row 2: the orange help
+     button, full width. The section links open under it from the Menu button. */
+  .w-header {
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) 0;
   }
-  .w-nav {
+  .w-header__end {
+    display: contents;
+  }
+  .w-logo {
+    order: 0;
+    margin-right: auto;
+  }
+  .w-lang {
+    order: 1;
+  }
+  .w-menu {
+    display: inline-flex;
+    order: 2;
+  }
+  .w-help {
     order: 3;
     width: 100%;
+    justify-content: center;
+  }
+  .w-nav {
+    display: none;
+    order: 4;
+    width: 100%;
+  }
+  .w-nav[data-open] {
+    display: flex;
+    flex-direction: column;
   }
   .w-section {
     padding: var(--space-7) 0;

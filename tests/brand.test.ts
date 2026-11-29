@@ -15,7 +15,8 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 const bytes = (p: string) => readFileSync(join(ROOT, p))
 const BRAND_SVGS = readdirSync(join(ROOT, 'brand')).filter((f) => f.endsWith('.svg'))
 const ALL_SVGS = [...BRAND_SVGS.map((f) => `brand/${f}`), 'public/favicon.svg']
-const PAGES = ['index.html', 'welcome/index.html', 'welcome/fr/index.html']
+// Session 22: the welcome page is the front door (index.html at /, fr/index.html at /fr/); the app is app/index.html.
+const PAGES = ['app/index.html', 'index.html', 'fr/index.html']
 const { paper, ink } = tokens.color
 
 /** Width and height from a PNG header. */
@@ -99,7 +100,7 @@ describe('the mark in the interface follows the theme through tokens', () => {
     for (const f of ['src/ui/components.tsx', 'src/welcome/Welcome.tsx', 'src/features/print/PrintPlans.tsx', 'src/App.tsx']) expect(read(f)).not.toMatch(/LifeBuoy/)
     expect(read('src/ui/components.tsx')).toMatch(/<LogoWordmark className="wordmark" \/>/)
     expect(read('src/welcome/Welcome.tsx').match(/<LogoWordmark \/>/g)).toHaveLength(2)
-    expect(read('src/features/print/PrintPlans.tsx')).toMatch(/<p className="printonly printplans__brand">\s*<Wordmark \/>/)
+    expect(read('src/features/print/PrintPlans.tsx')).toMatch(/<p className="printonly printplans__brand">[\s\S]*?<a href=\{welcomeHref\(lang\)\}>\s*<Wordmark \/>/)
   })
 })
 
@@ -127,9 +128,9 @@ describe('icons, manifest and share images', () => {
     expect([m.theme_color, m.background_color]).toEqual([paper.bg, paper.bg])
     expect(pwaOptions.pwaAssets).toBeUndefined()
   })
-  it('offline precache unchanged: icons still precached, share images never', () => {
+  it('offline precache: icons still precached, share images never (Session 22: + the welcome screenshots)', () => {
     const wb = pwaOptions.workbox!
-    expect(wb.globPatterns).toEqual(['**/*.{js,css,html,svg,png,ico,json,woff2}'])
+    expect(wb.globPatterns).toEqual(['**/*.{js,css,html,svg,png,ico,json,woff2}', 'welcome/shots/*.jpg'])
     expect(wb.globIgnores).toContain('**/og/**')
   })
   it('the built service worker never lists one file with two revisions (that breaks the offline cache)', () => {
@@ -159,7 +160,7 @@ describe('icons, manifest and share images', () => {
       expect(h).toContain(`<meta name="theme-color" content="${paper.bg}" media="(prefers-color-scheme: light)" />`)
       expect(h).toContain(`<meta name="theme-color" content="${ink.bg}" media="(prefers-color-scheme: dark)" />`)
     })
-  for (const [p, img] of [['index.html', 'og-en'], ['welcome/index.html', 'og-en'], ['welcome/fr/index.html', 'og-fr']])
+  for (const [p, img] of [['app/index.html', 'og-en'], ['index.html', 'og-en'], ['fr/index.html', 'og-fr']])
     it(`${p}: share image /og/${img}.png at 1200×630`, () => {
       const h = read(p)
       expect(h).toContain(`<meta property="og:image" content="https://getaimayday.web.app/og/${img}.png" />`)

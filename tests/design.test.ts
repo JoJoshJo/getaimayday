@@ -490,7 +490,8 @@ describe('Session 21: dark hero band with the bloom behind the text; orange acce
       expect(Number(m[2])).toBeGreaterThanOrEqual(70)
     }
     // Desktop: full strength until 1rem past the text's right edge. Stacked: from 1rem above the text down.
-    expect(f).toMatch(/inset: -100vh -14rem -100vh -100vw;/)
+    expect(f).toMatch(/inset: -10rem -14rem -100vh -100vw;/) // Session 22: + a mask fading it out upward
+    expect(f).toMatch(/mask-image: linear-gradient\(180deg, transparent 0, var\(--color-bg\) 9rem\);/)
     expect(f).toMatch(/88%, transparent\) calc\(100% - 13rem\)/)
     expect(f).toMatch(/inset: -10rem -100vw -100vh -100vw;/)
     expect(f).toMatch(/88%, transparent\) 9rem\)/)
