@@ -15,6 +15,7 @@ import { onDeviceAvailability, rewarmIfIdle } from '../../ai/warmup'
 import { useI18n } from '../../i18n'
 import { CLASSIFY_TO_INCIDENT, incidentsWithPlan, type Incident } from '../../plans/incidents'
 import { DoNot, SourceBadge } from '../../ui/components'
+import { HowItWorks } from '../../ui/HowItWorks'
 import { startIncident } from '../incident/start'
 import { OpenIncidents } from '../log/OpenIncidents'
 import { FixitTiles } from '../fixit/FixitScreens'
@@ -146,6 +147,14 @@ export function Home() {
           {t('fixit.homeTitle')}
         </h2>
         <FixitTiles small />
+      </section>
+
+      {/* Session 19: how the app works, below everything that helps right now. */}
+      <section className="home__tiles home__how" aria-labelledby="how-title">
+        <h2 id="how-title" className="mono home__tiles-title">
+          {t('how.title')}
+        </h2>
+        <HowItWorks text={t} href={{ ready: '#/ready', incident: '#/incidents', online: '#/incidents' }} />
       </section>
     </div>
   )

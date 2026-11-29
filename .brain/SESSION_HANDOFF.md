@@ -14,6 +14,13 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 19) "How it works" pinned note cards on Home and /welcome. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends 18, 18b, 18c if not pushed yet).
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Check in a new Incognito window:**
+     - https://getaimayday.web.app: scroll Home to the bottom, "How AIMayday works". Hover a card: it grows and straightens. Click 01: Get ready opens.
+     - https://getaimayday.web.app/welcome/ and /welcome/fr/: "How it works" shows the same three cards.
+     - Both themes (theme button → Light, then Dark), and on the phone (one column, no tilt).
 - [ ] (Session 18c) DEMO_SCRIPT.md now describes the final look (read "The look" at the top before filming). New French share line is in. The same push + deploy as 18b covers it.
 - [ ] (Session 18b) New logo: the lighthouse. Committed on top of Session 18; one push and one deploy cover both.
   1) **Push and deploy:** use the Session 18 steps just below, once.
@@ -1815,3 +1822,68 @@ Docs only, plus one share image. Committed, not pushed or deployed.
 
 **Checks:** vitest 621 pass, build with the secret guard, `npm run check:hosting` all pass.
 
+
+## 2026-11-29 — Session 19: "How it works" pinned note cards on Home and /welcome (Claude Code)
+
+J wanted the look of the 21st.dev "How It Works" component (pinned, tilted, numbered cards joined by a dashed path), adapted to AIMayday.
+
+**Scope:**
+- Built in our React + CSS with the Session 18 tokens. No Tailwind, shadcn or motion library.
+- Changed: the visual layer plus one presentational component. No changes to AI, data, routes or existing app wording.
+- Committed, not pushed or deployed.
+
+**Steps**
+1. `pwd && git remote -v` (JoJoshJo/getaimayday).
+2. **Mapped:**
+   - Home order: open incident, "What is happening?" + Something's wrong, incident list, everyday IT.
+   - /welcome "How it works" was three icon cards from `copy.ts` (`cards`).
+   - The app has no standalone Back online page; Back online is a section inside each incident.
+3. **Copy** (new `how.*` keys in `src/i18n/en.json` / `fr.json`):
+   - **EN:** J's words. Section title "How AIMayday works".
+   - **FR:** "Comment fonctionne AIMayday"; **Se préparer** "Un jour calme, ajoutez vos contacts et enregistrez le pack hors ligne."; **Un incident survient** "Suivez le plan étape par étape, même sans internet."; **De retour en ligne** "Obtenez votre rapport et les messages pour votre banque, votre assureur, votre équipe et vos clients."
+   - "Se préparer" and "De retour en ligne" reuse the app's existing names (`nav.ready`, `online.title`); tested.
+4. **Tokens:**
+   - `noteBg` (paper `#ffffff`, ink `#181c1e` = surface).
+   - `motion.hover` 200ms.
+   - Contrast pairs added: text, muted and brand on noteBg (light 17.85 / 5.58 / 6.13; dark 15.54 / 7.75 / 9.69).
+   - Colour fingerprint deliberately updated.
+5. **`src/ui/HowItWorks.tsx` + `src/ui/howitworks.css`:**
+   - `<ol>` of three links (whole card). Inside each: lucide `Pin` (brand), "0n" (brand, 2rem, aria-hidden since the list gives the order), an `h3` title and a muted sentence.
+   - Card: noteBg fill, 1px `rule` border, 16px radius, no shadow, min 44px.
+   - **Desktop ≥ 641px:**
+     - zig-zag (46% wide, rows of equal height)
+     - tilt −2 / 2 / −2deg only with `prefers-reduced-motion: no-preference`
+     - a static dashed S-path in `brandSoft` (powder blue, both themes; 10.42:1 on the dark page) in an SVG behind the cards, between their centres (`non-scaling-stroke`)
+     - no dash animation: J said it was optional, and a still page is calmer
+   - **Hover** (only under `hover: hover`, so a tap on touch just opens the link) and **focus-visible:** scale 1.05, rotate 0, z-index 2, brand border, 200ms ease-out. The focus ring stays.
+   - **Reduced motion:** no tilt or scaling, only the brand border.
+   - **Phones ≤ 640px:** one column, no tilt, path hidden, a short vertical dashed line between cards.
+6. **Placement:**
+   - **Home:** new section "How AIMayday works" (`h2`, same style as the other Home section titles) after everyday IT. Links: Get ready, Incidents, Incidents (no standalone Back online page). Nothing moved above Something's wrong (tested in code and in Chrome).
+   - **/welcome:** the three icon cards under "How it works" are replaced by the component. Links: /#/ready, /#/incidents, #documents (the existing "Your data stays with you" section with the report preview screenshot, which the old Back online card also linked to). The `copy.ts` `cards` text and type were removed.
+7. **Tests:**
+   - `design.test.ts`:
+     - logo.css and howitworks.css are now in the Flat rules
+     - `.how__card` is on the fill allow-list (noteBg)
+     - new "Session 19" block: card look; pin, number and muted text; path colour and no animation; tilt and dashed only in `.how*` (the 45deg check mark excepted); tilt and hover media queries; reduced-motion border; phone layout; one link with an h3 per card; h2 placement and order on Home; EN/FR copy
+   - `welcome.test.ts`: the two tests on the old cards replaced by one on the component.
+   - Scratch `welcome15.mjs` updated to check the zig-zag instead of the old 3-column grid.
+8. **Chrome checks** (`how19.mjs`, 0 fail):
+   - tilts −2/2/−2 and zig-zag on desktop
+   - card, border and path colours in both themes; h3 in every link; ≥ 44px; hrefs
+   - hover grows to 1.05, straightens, comes in front with the brand border, and returns on leave
+   - Tab focus does the same with a 3px solid ring
+   - phone: no tilt, one column, path hidden, page fits 390px
+   - reduced motion: no transform, brand border on hover
+   - touch tap opens the link; Home order; clicking 01 opens Get ready; no console errors
+9. **Screens:** `.brain/screens/session19/`
+   - Home and /welcome sections, light and dark, desktop (rest, hover, focus) and phone
+   - /welcome FR
+   - full Home (light)
+   - the shots16 set (Home, plan, Back online, /welcome × light/dark × desktop/phone)
+
+**Checks** (final build)
+- vitest 636 (was 621), tsc, oxlint clean; build with the secret guard + lab check; precache 31 entries, as before.
+- s4 62 pass / 0 fail, demo, fallback, pwa (offline reload OK), CSP 0 violations, theme17 0 fail, logo18b 0 fail, welcome15 0 fail, how19 0 fail, `npm run check:hosting` all pass.
+- **DevTools Issues:** 0 on three runs. The first run, right after the build, printed "TOTAL 2", and that output did not list the issues. I could not reproduce it.
+- **Lighthouse** (Home + /welcome × EN/FR × desktop/mobile, 8 runs): accessibility, best practices and SEO 100 on all. Performance: desktop 99–100; mobile Home 94, /welcome 100.

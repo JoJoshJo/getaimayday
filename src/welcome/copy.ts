@@ -19,7 +19,6 @@ export const WELCOME_INCIDENTS = ['ransomware', 'bec', 'phishing', 'lost-device'
 
 export const REPO_URL = 'https://github.com/JoJoshJo/getaimayday'
 
-type Card = { title: string; text: [string, string]; link: string; href: string }
 
 export const copy = {
   en: {
@@ -32,11 +31,6 @@ export const copy = {
     open: 'Open AIMayday',
     seeHow: 'See how it works',
     howTitle: 'How it works',
-    cards: [
-      { title: 'Get ready', text: ['On a calm day, add your contacts and a few details about your business.', 'Then save your Offline Pack, so answers are ready even without internet.'], link: 'Prepare your business', href: '/#/ready' },
-      { title: 'During an incident', text: ['Choose what happened and follow the plan one step at a time, each step with its official source.', 'It works offline, and on-device AI can answer questions on computers that support it.'], link: 'See the incident plans', href: '/#/print' },
-      { title: 'Back online', text: ['Cloud AI drafts the incident report and messages to your bank, insurer, staff and customers.', 'You see exactly what will be sent before anything leaves the device.'], link: 'See the documents', href: '#documents' },
-    ] as Card[],
     wide: [
       { id: 'offline', title: 'Works when the internet is down', text: 'After the first visit, the app, the plans and your saved answers open with no connection. On a computer where Chrome can run Gemini Nano, questions are answered on the device itself.', alt: 'The ransomware plan open with the status "Offline" in the top bar. Made-up demo data.' },
       { id: 'documents', title: 'Your data stays with you', text: 'What you type is saved only on this device. When cloud AI writes a document, you first see the exact text that will be sent, and your notes are left out unless you tick the box.', alt: 'The "Before anything is sent" preview for an incident report. Made-up demo data.' },
@@ -73,11 +67,6 @@ export const copy = {
     open: 'Ouvrir AIMayday',
     seeHow: 'Voir comment ça marche',
     howTitle: 'Comment ça marche',
-    cards: [
-      { title: 'Se préparer', text: ['Un jour calme, ajoutez vos contacts et quelques informations sur votre entreprise.', 'Enregistrez ensuite votre Pack hors ligne, pour avoir des réponses même sans internet.'], link: 'Préparer votre entreprise', href: '/#/ready' },
-      { title: 'Pendant un incident', text: ['Choisissez ce qui s’est passé et suivez le plan une étape à la fois, chaque étape avec sa source officielle.', 'Cela fonctionne hors ligne, et l’IA sur l’appareil peut répondre aux questions sur les ordinateurs compatibles.'], link: 'Voir les plans d’incident', href: '/#/print' },
-      { title: 'De retour en ligne', text: ['L’IA dans le cloud rédige le rapport d’incident et les messages pour votre banque, votre assureur, votre équipe et vos clients.', 'Vous voyez exactement ce qui sera envoyé avant que quoi que ce soit ne quitte l’appareil.'], link: 'Voir les documents', href: '#documents' },
-    ] as Card[],
     wide: [
       { id: 'offline', title: 'Fonctionne quand internet est coupé', text: 'Après la première visite, l’application, les plans et vos réponses enregistrées s’ouvrent sans connexion. Sur un ordinateur où Chrome peut faire tourner Gemini Nano, les questions trouvent leur réponse sur l’appareil lui-même.', alt: 'Le plan rançongiciel ouvert avec le statut « Hors ligne » dans la barre du haut. Données de démonstration inventées.' },
       { id: 'documents', title: 'Vos données restent chez vous', text: 'Ce que vous saisissez est enregistré uniquement sur cet appareil. Quand l’IA dans le cloud rédige un document, vous voyez d’abord le texte exact qui sera envoyé, et vos notes sont exclues sauf si vous cochez la case.', alt: 'L’aperçu « Avant tout envoi » d’un rapport d’incident. Données de démonstration inventées.' },

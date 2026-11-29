@@ -5,10 +5,11 @@
  * (header links, hero, three cards, two wide cards, a grid, two guide cards, link footer),
  * in AIMayday's own look (DESIGN.md Direction C).
  */
-import { ArrowRight, ClipboardCheck, ExternalLink, ListChecks, Send, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, ExternalLink, ShieldCheck, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { messages } from '../i18n/messages'
 import { ICON_STROKE, INCIDENT_ICON } from '../ui/icons'
+import { HowItWorks } from '../ui/HowItWorks'
 import { LogoWordmark } from '../ui/Logo'
 import { copy, REPO_URL, WELCOME_INCIDENTS, type WLang } from './copy'
 
@@ -24,7 +25,6 @@ const remember = (lang: WLang) => () => {
 const pageFor = (lang: WLang) => (lang === 'fr' ? '/welcome/fr/' : '/welcome/')
 const shot = (id: string, lang: WLang) => `/welcome/shots/${id}-${lang}.jpg`
 
-const CARD_ICON = [ClipboardCheck, ListChecks, Send]
 
 function Ext({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -130,24 +130,8 @@ export function Welcome({ lang }: { lang: WLang }) {
 
         <section id="how" className="w-section" aria-labelledby="how-title">
           <h2 id="how-title">{c.howTitle}</h2>
-          <ul className="w-grid w-grid--3">
-            {c.cards.map((card, i) => {
-              const Icon = CARD_ICON[i]
-              return (
-                <li key={card.title} className="w-card">
-                  <Icon className="w-card__icon" aria-hidden="true" size={32} strokeWidth={ICON_STROKE} />
-                  <h3>{card.title}</h3>
-                  <p>
-                    {card.text[0]} {card.text[1]}
-                  </p>
-                  <a className="w-link" href={card.href} onClick={card.href.startsWith('/') ? toApp : undefined}>
-                    {card.link}
-                    <ArrowRight aria-hidden="true" size={18} strokeWidth={ICON_STROKE} />
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
+          {/* Session 19: the pinned note cards (was three icon cards). */}
+          <HowItWorks text={(k) => m[k]} href={{ ready: '/#/ready', incident: '/#/incidents', online: '#documents' }} onOpen={toApp} />
         </section>
 
         <section className="w-section" aria-label={`${c.wide[0].title}. ${c.wide[1].title}`}>

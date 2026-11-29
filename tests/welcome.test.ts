@@ -33,16 +33,14 @@ describe('/welcome copy follows the anti-slop rules (EN + FR)', () => {
     })
   }
   it('EN and FR have the same structure', () => {
-    expect(copy.fr.cards).toHaveLength(copy.en.cards.length)
     expect(copy.fr.privacy.map((p) => p.items.length)).toEqual(copy.en.privacy.map((p) => p.items.length))
     expect(copy.fr.ai).toHaveLength(copy.en.ai.length)
   })
-  it('feature cards: exactly two sentences and a verb + object link', () => {
-    for (const l of ['en', 'fr'] as const) for (const c of copy[l].cards) {
-      expect(c.text).toHaveLength(2)
-      for (const s of c.text) expect(s.trim()).toMatch(/[.?]$/)
-      expect(c.link.split(' ').length).toBeGreaterThanOrEqual(2)
-    }
+  it('Session 19: "How it works" is the shared pinned-card component (the three icon cards are gone)', () => {
+    const w = read('src/welcome/Welcome.tsx')
+    expect(w).toMatch(/<HowItWorks text=\{\(k\) => m\[k\]\} href=\{\{ ready: '\/#\/ready', incident: '\/#\/incidents', online: '#documents' \}\} onOpen=\{toApp\} \/>/)
+    expect(w).toMatch(/<h2 id="how-title">\{c\.howTitle\}<\/h2>/)
+    expect('cards' in copy.en).toBe(false)
   })
   it('honest about on-device limits and the cloud exception', () => {
     expect(copy.en.ai.join(' ')).toMatch(/needs a desktop version of Chrome/)

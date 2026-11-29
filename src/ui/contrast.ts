@@ -19,6 +19,9 @@ export const CONTRAST_PAIRS = [
   { fg: 'text', bg: 'bg2', min: 4.5 },
   { fg: 'text', bg: 'surface', min: 4.5 },
   { fg: 'text', bg: 'avoidBg', min: 4.5 },
+  { fg: 'text', bg: 'noteBg', min: 4.5 }, // Session 19: How it works cards
+  { fg: 'textMuted', bg: 'noteBg', min: 4.5 },
+  { fg: 'brand', bg: 'noteBg', min: 4.5 }, // the big number
   { fg: 'textMuted', bg: 'bg', min: 4.5 },
   { fg: 'textMuted', bg: 'bg2', min: 4.5 },
   { fg: 'textMuted', bg: 'surface', min: 4.5 },

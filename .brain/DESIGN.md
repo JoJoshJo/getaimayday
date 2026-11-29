@@ -21,6 +21,7 @@
    - the "New version ready" banner
    - the demo data line (now thin and quiet: `bg2` + muted text, was the brown warn fill)
    - Also: the More menu and the contacts sheet (popovers need an edge).
+   - Session 19: the three pinned **How it works** note cards (`.how__card`, `src/ui/howitworks.css`) on Home and /welcome: `noteBg` fill (white; `surface` in dark), 1px `rule` border, 16px radius, no shadow. The **only** place a tilt (±2deg) and a dashed line (the connector path) are allowed (tested).
    - Everything else has no fill and no border box: whitespace, and a single 1px `rule` line where a list needs separation.
 4. **Buttons:**
    - The main action is a filled dark pill (`.btn--strong`).
@@ -238,6 +239,16 @@ Body never below 16px. Line length capped at ~66ch.
 ---
 
 **Logo (Session 18b)**: the lighthouse, a light that keeps guiding you when everything else is dark (the app works when the internet is down). Flat shapes: tapered tower and base in `brand`, roof and gallery in `text`, one band in the page colour, lamp and two short beams in `logoBeam` (light `#a8c9c8`, dark `#e3efee`). Never orange. Drawn by `src/ui/Logo.tsx` + `src/ui/logo.css` (top bar 36 px, 32 px on phones; /welcome header and footer; Print on paper only). Wordmark: Google Sans Flex bold, "AI" in `brand`, "Mayday" in `text`. Small mark (no band) for 17 to 32 px and a pixel mark for 16 px. Source files, colours, minimum size: `/brand/README.md`. Icons from `npm run brand`. The /welcome illustration has a line lighthouse in `brand` (was a buoy).
+
+**How it works (Session 19)**: `src/ui/HowItWorks.tsx`, after the 21st.dev "How It Works" look, rebuilt in our React + CSS (no Tailwind, shadcn or motion). Three numbered note cards: **01 Get ready**, **02 Something happens**, **03 Back online** (`how.*` keys, EN + FR).
+- Each card is one link (whole card, ≥ 44px, focus ring) with an `h3`, under the section `h2`.
+  - Home: "How AIMayday works", below the incident list and everyday IT; links Get ready, Incidents, Incidents (no standalone Back online page).
+  - /welcome: replaces the three icon cards under "How it works"; links /#/ready, /#/incidents, #documents.
+- A lucide `Pin` in `brand` centred at the top, the number "01" in `brand` (Google Sans Flex 2rem), the title, one muted sentence.
+- **Desktop (≥ 641px):** zig-zag (left, right, left), each card 46% wide, alternate tilt −2 / 2 / −2deg. A static dashed S-path in `brandSoft` (powder blue, both themes) runs behind the cards between their centres; no animation.
+- **Hover** (only with `hover: hover`) and **focus-visible**: scale 1.05, 0deg, in front (z-index 2), `brand` border, 200ms ease-out (`motion.hover`). No shadow.
+- **Phones (≤ 640px):** one column, no tilt, path hidden, a short vertical dashed line between cards.
+- **prefers-reduced-motion: reduce:** no tilt, no scaling; only the border turns `brand` on hover and focus.
 
 ## 7. Copy voice
 

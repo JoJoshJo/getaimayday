@@ -364,5 +364,12 @@
   "theme.dark": "Sombre",
   "theme.label.device": "Thème : comme l’appareil",
   "theme.label.light": "Thème : clair",
-  "theme.label.dark": "Thème : sombre"
+  "theme.label.dark": "Thème : sombre",
+  "how.title": "Comment fonctionne AIMayday",
+  "how.ready.title": "Se préparer",
+  "how.ready.text": "Un jour calme, ajoutez vos contacts et enregistrez le pack hors ligne.",
+  "how.incident.title": "Un incident survient",
+  "how.incident.text": "Suivez le plan étape par étape, même sans internet.",
+  "how.online.title": "De retour en ligne",
+  "how.online.text": "Obtenez votre rapport et les messages pour votre banque, votre assureur, votre équipe et vos clients."
 }

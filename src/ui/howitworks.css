@@ -1,0 +1,141 @@
+/*
+ * Session 19: "How AIMayday works" pinned note cards (src/ui/HowItWorks.tsx), on Home and /welcome.
+ * The one place the Flat design allows a box, a tilt and a dashed line (DESIGN.md §6).
+ * No shadow, no orange: the active card shows a brand-colour border.
+ */
+.how {
+  position: relative;
+  max-width: 60rem;
+}
+
+.how__path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.how__path path {
+  fill: none;
+  stroke: var(--color-brand-soft);
+  stroke-width: 2;
+  stroke-dasharray: 8 8;
+  stroke-linecap: round;
+}
+
+.how__list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-rows: 1fr;
+  row-gap: var(--space-7);
+}
+
+.how__item {
+  position: relative;
+  width: 46%;
+}
+
+.how__item:nth-child(even) {
+  justify-self: end;
+}
+
+.how__card {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: var(--size-tap);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background: var(--color-note-bg);
+  border: var(--border-hair) solid var(--color-rule);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--motion-hover) ease-out;
+}
+
+.how__card:hover,
+.how__card:focus-visible {
+  border-color: var(--color-brand);
+}
+
+.how__pin {
+  justify-self: center;
+  color: var(--color-brand);
+}
+
+.how__num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  color: var(--color-brand);
+}
+
+.how__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+
+.how__text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Desktop: alternate tilt; the active card grows, straightens and comes to the front. */
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+  .how__card {
+    transform: rotate(-2deg);
+    transition:
+      transform var(--motion-hover) ease-out,
+      border-color var(--motion-hover) ease-out;
+  }
+  .how__item:nth-child(even) .how__card {
+    transform: rotate(2deg);
+  }
+  .how__item .how__card:focus-visible {
+    z-index: 2;
+    transform: scale(1.05) rotate(0deg);
+  }
+}
+
+/* Only where a real hover exists (mouse, trackpad); on touch a tap just opens the link. */
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .how__item .how__card:hover {
+    z-index: 2;
+    transform: scale(1.05) rotate(0deg);
+  }
+}
+
+/* Phones: one column, no tilt, a short dashed line between cards instead of the path. */
+@media (max-width: 640px) {
+  .how__path {
+    display: none;
+  }
+  .how__list {
+    grid-auto-rows: auto;
+    row-gap: var(--space-6);
+  }
+  .how__item {
+    width: 100%;
+  }
+  .how__item + .how__item::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--space-6));
+    left: 50%;
+    height: var(--space-6);
+    border-left: var(--border-strong) dashed var(--color-brand-soft);
+  }
+}

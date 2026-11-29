@@ -142,7 +142,9 @@ const welcomeCss = readFileSync(join(SRC, 'welcome', 'welcome.css'), 'utf8')
 function rules(text: string) {
   return [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2] }))
 }
-const allRules = [...rules(css), ...rules(welcomeCss)]
+// Session 18b/19: the shared logo and How it works styles are checked by the same rules.
+const howCss = readFileSync(join(SRC, 'ui', 'howitworks.css'), 'utf8')
+const allRules = [...rules(css), ...rules(welcomeCss), ...rules(readFileSync(join(SRC, 'ui', 'logo.css'), 'utf8')), ...rules(howCss)]
 /**
  * The only places a filled background is allowed (Design v3 rule 3). Anything not listed
  * (a tinted card, a grey section panel, a coloured status box) fails.
@@ -162,6 +164,7 @@ const FILLS: Record<string, RegExp> = {
   'var(--color-ok)': /^\.progress__seg--done$|input:checked \+ \.check__box$/, // progress and the tick
   'var(--color-rule)': /^\.progress__seg$/,
   'var(--color-text)': /^\.sg__bar$|^\.sheet::backdrop$/,
+  'var(--color-note-bg)': /^\.how__card$/, // Session 19: the pinned How it works note cards, the one allowed box
 }
 
 describe('Session 16 (Design v3: Flat): one plain background, tints only on icons', () => {
@@ -300,3 +303,78 @@ describe('Session 18: powder blue, white, racing orange', () => {
     }
   })
 })
+
+// ---- Session 19: How it works, pinned note cards ----
+describe('Session 19: How it works note cards (the one allowed box, tilt and dashed line)', () => {
+  const how = rules(howCss)
+  const find = (sel: string) => how.filter((r) => r.sel === sel).map((r) => r.body).join('\n')
+  it('white note card (surface in dark), 1px divider border, 16px radius, no shadow', () => {
+    const card = find('.how__card')
+    expect(card).toMatch(/background: var\(--color-note-bg\)/)
+    expect(card).toMatch(/border: var\(--border-hair\) solid var\(--color-rule\)/)
+    expect(card).toMatch(/border-radius: var\(--radius-md\)/)
+    expect(tokens.radius.md).toBe('16px')
+    expect(tokens.color.paper.noteBg).toBe('#ffffff')
+    expect(tokens.color.ink.noteBg).toBe(tokens.color.ink.surface)
+    expect(howCss.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/shadow|gradient|accent|purple|Comic/i)
+  })
+  it('pin and number in the brand colour, sentence muted, card at least 44px', () => {
+    expect(find('.how__pin')).toMatch(/color: var\(--color-brand\)/)
+    expect(find('.how__num')).toMatch(/color: var\(--color-brand\)/)
+    expect(find('.how__num')).toMatch(/font-size: 2rem/)
+    expect(find('.how__text')).toMatch(/color: var\(--color-text-muted\)/)
+    expect(find('.how__card')).toMatch(/min-height: var\(--size-tap\)/)
+  })
+  it('dashed path in powder blue (light) / powder blue on the dark page; static (no animation)', () => {
+    expect(find('.how__path path')).toMatch(/stroke: var\(--color-brand-soft\)/)
+    expect(find('.how__path path')).toMatch(/stroke-dasharray/)
+    expect(contrast(tokens.color.ink.brandSoft, tokens.color.ink.bg)).toBeGreaterThanOrEqual(3)
+    expect(howCss).not.toMatch(/animation|@keyframes/)
+  })
+  it('a tilt and a dashed line appear nowhere else', () => {
+    const others = allRules.filter((r) => !/^\.how/.test(r.sel))
+    expect(others.filter((r) => /dashed|stroke-dasharray/.test(r.body)).map((r) => r.sel)).toEqual([])
+    // The only other rotate is the check mark drawn at 45deg.
+    expect(others.filter((r) => /rotate\((?!45deg)/.test(r.body)).map((r) => r.sel)).toEqual([])
+  })
+  it('tilt ±2deg only from 641px and only with prefers-reduced-motion: no-preference; hover only where hover exists', () => {
+    const tiltBlock = howCss.slice(howCss.indexOf('@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {'))
+    expect(tiltBlock).toMatch(/transform: rotate\(-2deg\)/)
+    expect(tiltBlock).toMatch(/:nth-child\(even\) \.how__card \{\n    transform: rotate\(2deg\)/)
+    const outside = howCss.slice(0, howCss.indexOf('@media (min-width: 641px)'))
+    expect(outside).not.toMatch(/transform|scale/)
+    expect(howCss).toMatch(/@media \(min-width: 641px\) and \(prefers-reduced-motion: no-preference\) and \(hover: hover\) \{\n  \.how__item \.how__card:hover \{\n    z-index: 2;\n    transform: scale\(1\.05\) rotate\(0deg\);/)
+    expect(tiltBlock).toMatch(/\.how__item \.how__card:focus-visible \{\n    z-index: 2;\n    transform: scale\(1\.05\) rotate\(0deg\);/)
+    expect(tokens.motion.hover).toBe('200ms')
+    expect(howCss).toMatch(/transform var\(--motion-hover\) ease-out/)
+  })
+  it('reduced motion or touch: only the border turns brand on hover and focus', () => {
+    expect(find('.how__card:hover,\n.how__card:focus-visible'.replace(/\n/, ' '))).toMatch(/border-color: var\(--color-brand\)/)
+  })
+  it('phones: one column, no path, a short dashed line between cards', () => {
+    const phone = howCss.slice(howCss.indexOf('@media (max-width: 640px)'))
+    expect(phone).toMatch(/\.how__path \{\n    display: none;/)
+    expect(phone).toMatch(/\.how__item \{\n    width: 100%;/)
+    expect(phone).toMatch(/border-left: var\(--border-strong\) dashed var\(--color-brand-soft\)/)
+  })
+  it('each card is one link with an h3; the section heading is an h2 on Home and /welcome', () => {
+    const c = readFileSync(join(SRC, 'ui', 'HowItWorks.tsx'), 'utf8')
+    expect(c).toMatch(/<a className="how__card" href=\{href\[s\]\}/)
+    expect(c).toMatch(/<h3 className="how__title">/)
+    expect(c).toMatch(/<Pin className="how__pin" aria-hidden="true"/)
+    const home = readFileSync(join(SRC, 'features', 'home', 'Home.tsx'), 'utf8')
+    expect(home).toMatch(/<h2 id="how-title" className="mono home__tiles-title">\s*\{t\('how\.title'\)\}/)
+    expect(home).toMatch(/href=\{\{ ready: '#\/ready', incident: '#\/incidents', online: '#\/incidents' \}\}/)
+    // Below the incident list and everyday IT: nothing new above "Something's wrong".
+    expect(home.indexOf('<HowItWorks')).toBeGreaterThan(home.indexOf('<FixitTiles small />'))
+  })
+  it('EN and FR copy', () => {
+    expect([1, 2, 3].map((i) => messages.en[`how.${['ready', 'incident', 'online'][i - 1]}.title` as keyof typeof messages.en])).toEqual(['Get ready', 'Something happens', 'Back online'])
+    expect(messages.en['how.ready.text']).toBe('Add your contacts and save the offline pack on a calm day.')
+    expect(messages.en['how.incident.text']).toBe('Follow the plan step by step, even with no internet.')
+    expect(messages.en['how.online.text']).toBe('Get your report and messages for your bank, insurer, staff and customers.')
+    expect(messages.fr['how.ready.title']).toBe(messages.fr['nav.ready'])
+    expect(messages.fr['how.online.title']).toBe(messages.fr['online.title'])
+  })
+})
+

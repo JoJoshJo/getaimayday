@@ -29,6 +29,7 @@ const paper = {
   brandSoft: POWDER, // selected states only (pressed EN/FR, chosen theme), with dark text on it
   onBrandSoft: '#14181b',
   logoBeam: POWDER, // Session 18b: the lighthouse beams (non-text)
+  noteBg: '#ffffff', // Session 19: the pinned "How it works" note cards (white in light)
   accent: ORANGE, // danger only: "Something's wrong", Avoid and attack warnings
   accentText: '#a33a00', // same hue, darker: the "Avoid" label
   onAccent: '#14181b', // white on orange is 3.31:1, so dark text
@@ -57,6 +58,7 @@ const ink: typeof paper = {
   brandSoft: POWDER,
   onBrandSoft: '#14181b',
   logoBeam: '#e3efee', // lighter than the powder-blue tower so the beams stay apart from it
+  noteBg: '#181c1e', // = surface: the note cards sit just above the page in dark
   accent: ORANGE,
   accentText: '#ff9a63',
   onAccent: '#14181b',
@@ -136,6 +138,7 @@ export const tokens = {
   motion: {
     fast: '120ms',
     stamp: '200ms',
+    hover: '200ms', // Session 19: note cards grow and straighten on hover / focus (ease-out)
     ease: 'cubic-bezier(.2,.8,.2,1)',
   },
 } as const

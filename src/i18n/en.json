@@ -364,5 +364,12 @@
   "theme.dark": "Dark",
   "theme.label.device": "Theme: Match device",
   "theme.label.light": "Theme: Light",
-  "theme.label.dark": "Theme: Dark"
+  "theme.label.dark": "Theme: Dark",
+  "how.title": "How AIMayday works",
+  "how.ready.title": "Get ready",
+  "how.ready.text": "Add your contacts and save the offline pack on a calm day.",
+  "how.incident.title": "Something happens",
+  "how.incident.text": "Follow the plan step by step, even with no internet.",
+  "how.online.title": "Back online",
+  "how.online.text": "Get your report and messages for your bank, insurer, staff and customers."
 }
