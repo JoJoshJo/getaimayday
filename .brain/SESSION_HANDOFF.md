@@ -22,7 +22,7 @@ The build must end with "Secret check: no App Check debug token". Then open http
      - https://getaimayday.web.app/welcome/ and /welcome/fr/
      - On your phone too. Check both light and dark if you can (the system setting).
   4) Before / after screenshots: `.brain/screens/session16/` (Home, plan, Back online, /welcome × light/dark × desktop/phone).
-  5) Not finished: Lighthouse **mobile FR** (10 runs) hung and was not re-run. The other 30 runs score 100 for accessibility, best practices and SEO. Optional, about 5 min: `PAGES=home,plan,ready,incidents,contacts,pack,setup,fixit,print,welcome LANGS=fr MOBILE=1 node lh.mjs ~/Desktop/getaimayday lh16m` in the scratch pw folder, or run Lighthouse in Chrome DevTools on two FR pages.
+  5) Lighthouse is complete: all 40 runs (10 pages × EN/FR × desktop/mobile) score 100 for accessibility, best practices and SEO.
 - [ ] (Session 15b) /welcome redirect loop fixed in firebase.json. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1499,7 +1499,7 @@ J: "All those little colored boxes all over the website (navy, gold, blue, green
 - `navchk.mjs`: nav on one row at 320/360/390 in EN and FR. `npm run check:hosting` all pass.
 - **Lighthouse** (10 pages: home, plan, ready, incidents, contacts, pack, setup, fixit, print, welcome):
   - Desktop EN + FR and mobile EN: accessibility 100, best practices 100, SEO 100 on all 30.
-  - Mobile FR (10 runs) hung and was stopped as-is, not re-run (J TODO).
+  - Mobile FR: the run was slow (J saw it as stuck) but finished on its own after the commit; 100/100/100 on all 10. **All 40 runs: accessibility, best practices and SEO 100.** (Follow-up commit updates this entry.)
   - Performance (not a requirement): 100 on most, contacts 86 desktop / 76 mobile, print 98 / 76, home 99 / 94. Contacts and print were not in earlier Lighthouse runs, so there is no baseline to compare.
 
 **Could not flatten (kept, on purpose):**
