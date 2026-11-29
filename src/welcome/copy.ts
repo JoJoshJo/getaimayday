@@ -27,6 +27,7 @@ export const copy = {
     langLabel: 'Language',
     help: "Something's wrong right now? Get help",
     heroTitle: 'Calm help for a bad day at work',
+    heroAccent: 'bad day', // Session 21: the one orange word(s) in the headline, a substring of heroTitle
     heroIntro: 'A step-by-step guide for when a cyber attack hits your small business, and it keeps working when your internet is down.',
     open: 'Open AIMayday',
     seeHow: 'See how it works',
@@ -64,6 +65,7 @@ export const copy = {
     langLabel: 'Langue',
     help: 'Un problème en ce moment ? Obtenir de l’aide',
     heroTitle: 'Une aide calme pour une mauvaise journée au travail',
+    heroAccent: 'mauvaise journée',
     heroIntro: 'Un guide étape par étape pour quand une cyberattaque frappe votre petite entreprise, qui fonctionne même sans internet.',
     open: 'Ouvrir AIMayday',
     seeHow: 'Voir comment ça marche',

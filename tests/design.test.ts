@@ -45,8 +45,9 @@ describe('colors live only in tokens.ts', () => {
 })
 
 describe('banned visual effects', () => {
-  // Session 20: the /welcome breathing bloom is the one exception (tested below).
-  it('no gradients', () => expect(scan(/gradient\(/i, code.filter((f) => f.file !== 'welcome/bloom.css'))).toEqual([]))
+  // Session 20: the /welcome breathing bloom is the one exception; Session 21 adds the hero's
+  // dark fade in welcome.css (both tested below).
+  it('no gradients', () => expect(scan(/gradient\(/i, code.filter((f) => f.file !== 'welcome/bloom.css' && f.file !== 'welcome/welcome.css'))).toEqual([]))
   it('no blur / glassmorphism', () => expect(scan(/backdrop-filter|blur\(/i)).toEqual([]))
   it('no shadows or glows', () => expect(scan(/(box|text)-shadow|drop-shadow/i)).toEqual([]))
   it('no banned fonts', () => expect(scan(/\b(Inter|Roboto|Poppins|Space Grotesk|system-ui|-apple-system|Segoe UI)\b/)).toEqual([]))
@@ -158,7 +159,7 @@ const FILLS: Record<string, RegExp> = {
   currentColor: /^\.chip__dot$/,
   'var(--color-primary)': /btn|w-skip/, // filled main buttons
   'var(--color-brand-soft)': /toggle button\[aria-pressed|w-lang a\[aria-current/, // Session 18: selected EN/FR (powder blue)
-  'var(--color-accent)': /^\.btn-mayday$|^\.w-help$/, // "Something's wrong", nothing else
+  'var(--color-accent)': /^\.btn-mayday$|^\.w-help$|^\.w-section > h2::before$/, // "Something's wrong"; Session 21: the /welcome title bars
   'var(--color-avoid-bg)': /^\.donot$|^\.fixit__attack$/, // Avoid and the attack warning
   'var(--color-bg2)': /:hover|^\.log__confirm$|^\.preview$|^\.demo-banner$|^\.thumb--empty$|^\.lab__pre$/, // hover, confirm steps, the demo line
   'var(--color-info-bg)': /^\.update__inner$/, // New version ready
@@ -170,6 +171,9 @@ const FILLS: Record<string, RegExp> = {
   // Session 20: the /welcome bloom art (petals and a faint halo), the one allowed gradient.
   'radial-gradient(circle at 50% 0%, var(--color-bloom1), var(--color-bloom2), var(--color-bloom3))': /^\.bloom__petal$/,
   'radial-gradient(circle, var(--color-brand-soft), transparent 62%)': /^\.bloom__glow$/,
+  // Session 21: the dark fade between the bloom and the hero text, sized from the text block (left to right; bottom up ≤1200px).
+  'linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 88%, transparent) calc(100% - 13rem), transparent 100%)': /^\.w-hero__text::before$/,
+  'linear-gradient(180deg, transparent 0, color-mix(in srgb, var(--color-bg) 88%, transparent) 9rem)': /^\.w-hero__text::before$/,
 }
 
 describe('Session 16 (Design v3: Flat): one plain background, tints only on icons', () => {
@@ -289,7 +293,8 @@ describe('Session 18: powder blue, white, racing orange', () => {
       }
     })
   it('orange is only on the danger elements ("Something\'s wrong", Avoid, the attack warning)', () => {
-    const ALLOWED = /^(\.btn-mayday(:hover)?|\.donot|\.donot__label|\.printplans__donot|\.fixit__attack|\.w-help(:hover)?)$/
+    // Session 21: plus the /welcome-only decorative accents, which live in welcome.css only (see below).
+    const ALLOWED = /^(\.btn-mayday(:hover)?|\.donot|\.donot__label|\.printplans__donot|\.fixit__attack|\.w-help(:hover)?|\.w-accent|\.w-section > h2::before|\.w-section \.how__num)$/
     const bad = allRules.filter((r) => /var\(--color-(accent|accent-text|avoid-bg|on-accent)\)/.test(r.body) && !ALLOWED.test(r.sel)).map((r) => r.sel)
     expect(bad).toEqual([])
     // Session 18b: the lighthouse replaced public/logo.svg; no orange in it (tests/brand.test.ts covers every file).
@@ -387,11 +392,11 @@ describe('Session 19: How it works note cards (the one allowed box, tilt and das
 describe('Session 20: breathing bloom, /welcome hero only', () => {
   const bloomRules = rules(bloomCss)
   const find = (sel: string) => bloomRules.filter((r) => r.sel === sel).map((r) => r.body).join('\n')
-  const welcome = readFileSync(join(SRC, 'welcome', 'Welcome.tsx'), 'utf8')
   const comp = readFileSync(join(SRC, 'welcome', 'BreathBloom.tsx'), 'utf8')
   it('the gradient exception is only the petals and the halo, in palette tokens', () => {
     expect(bloomRules.filter((r) => /gradient\(/.test(r.body)).map((r) => r.sel)).toEqual(['.bloom__glow', '.bloom__petal'])
-    expect(allRules.filter((r) => !/^\.bloom/.test(r.sel) && /gradient\(/.test(r.body))).toEqual([])
+    // Session 21: the hero fade is the only other gradient.
+    expect(allRules.filter((r) => !/^\.bloom/.test(r.sel) && /gradient\(/.test(r.body)).map((r) => r.sel)).toEqual(['.w-hero__text::before', '.w-hero__text::before'])
     expect(bloomCss.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/accent|oklch|#|rgb/)
   })
   it('light: white → powder blue → teal, multiply; dark: deep teal → teal → powder blue, lighten', () => {
@@ -412,7 +417,7 @@ describe('Session 20: breathing bloom, /welcome hero only', () => {
         }
       }
   })
-  it('glow lowered (0.15, was 0.35)', () => expect(comp).toMatch(/const GLOW = 0\.15/))
+  it('glow: 0.3 in the dark hero (Session 21; 0.15 in Session 20, 0.35 in the source)', () => expect(comp).toMatch(/const GLOW = 0\.3/))
   it('words: sentence case, Google Sans Flex, not mono or uppercase; on a page-colour patch; hidden from screen readers', () => {
     const w = find('.bloom__word')
     expect(w).toMatch(/font-family: var\(--font-display\)/)
@@ -439,17 +444,80 @@ describe('Session 20: breathing bloom, /welcome hero only', () => {
     expect(comp).toMatch(/if \(e\.pointerType === 'touch'/)
     expect(find('.bloom')).toMatch(/touch-action: auto/)
   })
-  it('only on /welcome, after the text (never behind it); not in the app', () => {
-    expect(welcome.indexOf('<BreathBloom')).toBeGreaterThan(welcome.indexOf('<div className="w-hero__text">'))
+  it('only on /welcome; not in the app', () => {
     for (const f of walk(join(SRC)).filter((p) => /\.tsx?$/.test(p) && !p.includes(`${join('src', 'welcome')}`))) expect(readFileSync(f, 'utf8'), f).not.toMatch(/BreathBloom|bloom\.css/)
     expect(find('.bloom')).toMatch(/position: relative/)
-    expect(find('.bloom')).not.toMatch(/position: absolute|z-index/)
+    expect(find('.bloom')).toMatch(/height: 100%/) // Session 21: fills the hero's art box
   })
-  it('the headline is readable (text on the page ≥ 4.5:1 in both themes)', () => {
-    const h1 = rules(welcomeCss).find((r) => r.sel === '.w-hero h1')!.body
-    expect(h1).not.toMatch(/color:/) // inherits the body text colour
-    expect(rules(welcomeCss).find((r) => r.sel === 'body')!.body).toMatch(/background: var\(--color-bg\);\n  color: var\(--color-text\)/)
-    for (const t of ['paper', 'ink'] as const) expect(contrast(tokens.color[t].text, tokens.color[t].bg)).toBeGreaterThanOrEqual(4.5)
+})
+
+// ---- Session 21: the big bloom hero and orange accents, /welcome only ----
+describe('Session 21: dark hero band with the bloom behind the text; orange accents on /welcome', () => {
+  const wRules = rules(welcomeCss)
+  const welcome = readFileSync(join(SRC, 'welcome', 'Welcome.tsx'), 'utf8')
+  const comp = readFileSync(join(SRC, 'welcome', 'BreathBloom.tsx'), 'utf8')
+  const w = (sel: string) => wRules.filter((r) => r.sel === sel).map((r) => r.body).join('\n')
+  it('header and hero are one dark band in both themes (data-theme="dark", page background)', () => {
+    expect(welcome).toMatch(/<div className="w-band" data-theme="dark">/)
+    expect(welcome).toMatch(/<section className="w-hero w-band" data-theme="dark" aria-labelledby="hero-title">/)
+    expect(welcome.indexOf('<header className="w-header">')).toBeGreaterThan(welcome.indexOf('<div className="w-band" data-theme="dark">'))
+    expect(w('.w-band')).toMatch(/background: var\(--color-bg\);\n  color: var\(--color-text\)/)
+    expect(tokens.color.ink.bg.toLowerCase()).toBe('#121416')
+    expect(tokens.color.ink.text.toLowerCase()).toBe('#f2f4f4')
+    // Only the band is forced dark: the rest of /welcome follows the theme.
+    expect(welcome.match(/data-theme="dark"/g)).toHaveLength(2)
+  })
+  it('the hero is tall (≥ 85vh desktop, ≥ 80vh tablets and phones)', () => {
+    expect(w('.w-hero')).toMatch(/min-height: 85vh/)
+    expect(w('.w-hero')).toMatch(/min-height: 80vh/)
+  })
+  it('the bloom sits behind the text, with the fade between them (art < fade < text)', () => {
+    // Stacking by z-index; in the DOM the text comes first, so Tab reaches "Open AIMayday" before the bloom.
+    expect(welcome.indexOf('<BreathBloom')).toBeGreaterThan(welcome.indexOf('<div className="w-hero__text">'))
+    const z = (sel: string) => Number(w(sel).match(/z-index: (-?\d+)/)![1])
+    expect(z('.w-hero__art')).toBe(0)
+    expect(z('.w-hero__inner')).toBeGreaterThan(0) // its own stacking context, above the bloom
+    expect(w('.w-hero__inner')).toMatch(/position: relative/)
+    expect(z('.w-hero__text::before')).toBe(-1) // under the text, still inside .w-hero__inner, so over the bloom
+    expect(w('.w-hero__text::before')).toMatch(/pointer-events: none/)
+  })
+  it('the fade is the hero colour, at least 70% under the text, and covers the whole text column', () => {
+    const f = w('.w-hero__text::before')
+    const mixes = [...f.matchAll(/color-mix\(in srgb, var\(--([\w-]+)\) (\d+)%/g)]
+    expect(mixes.length).toBe(2)
+    for (const m of mixes) {
+      expect(m[1]).toBe('color-bg')
+      expect(Number(m[2])).toBeGreaterThanOrEqual(70)
+    }
+    // Desktop: full strength until 1rem past the text's right edge. Stacked: from 1rem above the text down.
+    expect(f).toMatch(/inset: -100vh -14rem -100vh -100vw;/)
+    expect(f).toMatch(/88%, transparent\) calc\(100% - 13rem\)/)
+    expect(f).toMatch(/inset: -10rem -100vw -100vh -100vw;/)
+    expect(f).toMatch(/88%, transparent\) 9rem\)/)
+  })
+  it('bigger petals (15% of the short side) and the glow back up', () => {
+    expect(comp).toMatch(/const SIZE_RATIO = 0\.15/)
+    expect(comp).toMatch(/petalSize\(root\.clientWidth, root\.clientHeight, SIZE_RATIO, SIZE_MAX\)/)
+  })
+  it('headline and button on the dark band pass contrast (orange phrase ≥ 3:1 large text)', () => {
+    const ink = tokens.color.ink
+    expect(contrast(ink.text, ink.bg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(ink.textMuted, ink.bg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(ink.brand, ink.bg)).toBeGreaterThanOrEqual(4.5) // See how it works, powder blue
+    expect(contrast(ink.accent, ink.bg)).toBeGreaterThanOrEqual(3)
+    expect(contrast(ink.onPrimary, ink.primary)).toBeGreaterThanOrEqual(4.5) // filled main button
+  })
+  it('orange on white only as shapes or large text (the 2rem numbers, the title bars)', () => {
+    expect(contrast(tokens.color.paper.accent, tokens.color.paper.bg)).toBeGreaterThanOrEqual(3)
+    expect(contrast(tokens.color.ink.accent, tokens.color.ink.noteBg)).toBeGreaterThanOrEqual(3)
+    expect(howCss).toMatch(/\.how__num \{[^}]*font-size: 2rem/)
+    expect(w('.w-section > h2::before')).toMatch(/content: '';[\s\S]*background: var\(--color-accent\)/)
+  })
+  it('the app keeps orange for danger only: the decorative accents live in welcome.css alone', () => {
+    const app = [...rules(css), ...rules(readFileSync(join(SRC, 'ui', 'logo.css'), 'utf8')), ...rules(howCss), ...rules(bloomCss)]
+    const DANGER_ONLY = /^(\.btn-mayday(:hover)?|\.donot|\.donot__label|\.printplans__donot|\.fixit__attack)$/
+    expect(app.filter((r) => /var\(--color-(accent|accent-text|avoid-bg|on-accent)\)/.test(r.body) && !DANGER_ONLY.test(r.sel)).map((r) => r.sel)).toEqual([])
+    for (const f of walk(SRC).filter((p) => /\.(tsx?|css)$/.test(p) && !p.includes(join('src', 'welcome')))) expect(readFileSync(f, 'utf8'), f).not.toMatch(/w-accent/)
   })
 })
 

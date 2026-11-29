@@ -1,6 +1,8 @@
 /**
  * Session 20: the 21st.dev "Breath Bloom" ported to our React + CSS (no Tailwind), for the
  * /welcome hero only (never the app: the crisis screens stay still).
+ * Session 21: it now fills the dark hero band behind the text (Welcome.tsx, welcome.css);
+ * the hero always uses the dark palette, so the petals always blend with lighten.
  *
  * Six petals on a ring breathe in, hold and out on a slow eased loop. Each petal is a circle
  * with a radial gradient in the palette (src/welcome/bloom.css), blended with multiply on the
@@ -31,7 +33,10 @@ const KEYS: BloomKey[] = [
 const POINTER_AMPLITUDE: Range = [0.5, 2.5]
 const POINTER_SCALE: Range = [0.5, 3.5]
 const FOLLOW = 7 // how quickly the bloom chases its target, per second
-const GLOW = 0.15 // was 0.35: a faint halo only
+const GLOW = 0.3 // Session 21: back up (0.15 in Session 20) now the bloom fills a dark hero
+// Session 21: the bloom fills the whole hero, so the petals are a share of its short side.
+const SIZE_RATIO = 0.15
+const SIZE_MAX = 200
 const STILL = sampleKeys(KEYS, 0.5, EASE) // the full flower, for reduced motion
 const HIDDEN = -1
 
@@ -73,7 +78,7 @@ export function BreathBloom({ words, label, keys }: { words: [string, string, st
       }
     }
     const measure = () => {
-      size = petalSize(root.clientWidth, root.clientHeight)
+      size = petalSize(root.clientWidth, root.clientHeight, SIZE_RATIO, SIZE_MAX)
       root.style.setProperty('--bloom-size', `${size}px`)
       if (reducedRef.current) draw(STILL)
     }

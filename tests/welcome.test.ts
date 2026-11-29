@@ -77,10 +77,16 @@ describe('/welcome pages', () => {
     expect(app).toMatch(/href=\{lang === 'fr' \? '\/welcome\/fr\/' : '\/welcome\/'\}>\{t\('nav\.about'\)\}/)
     expect(read('index.html')).not.toMatch(/welcome/)
   })
-  it('the danger colour is used only by the header help button', () => {
-    const css = read('src/welcome/welcome.css')
-    expect(css.match(/var\(--color-accent\)/g)).toHaveLength(1)
-    expect(css.slice(css.indexOf('.w-help {'), css.indexOf('}', css.indexOf('.w-help {')))).toMatch(/--color-accent\)/)
+  it('orange on /welcome: the header help button, plus the Session 21 decorative accents only', () => {
+    const css = read('src/welcome/welcome.css').replace(/\/\*[\s\S]*?\*\//g, '')
+    const users = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /var\(--color-accent\)/.test(m[2])).map((m) => m[1].trim())
+    expect(users).toEqual(['.w-help', '.w-accent', '.w-section > h2::before', '.w-section .how__num'])
+  })
+  it('Session 21: the orange headline phrase is part of the headline, in both languages', () => {
+    for (const lang of ['en', 'fr'] as const) expect(copy[lang].heroTitle).toContain(copy[lang].heroAccent)
+    expect(copy.en.heroAccent).toBe('bad day')
+    expect(copy.fr.heroAccent).toBe('mauvaise journée')
+    expect(read('src/welcome/Welcome.tsx')).toMatch(/<span className="w-accent">\{c\.heroAccent\}<\/span>/)
   })
 })
 

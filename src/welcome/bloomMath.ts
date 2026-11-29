@@ -93,8 +93,8 @@ export function petalTransform(i: number, n: number, ring: number, tilt: number,
 }
 
 /** Petal size from the box's short side (≈13%), within bounds. */
-export function petalSize(width: number, height: number) {
+export function petalSize(width: number, height: number, ratio = 0.13, max = 140) {
   const short = Math.min(width, height)
   if (!(short > 0)) return 100
-  return Math.min(140, Math.max(36, short * 0.13))
+  return Math.min(max, Math.max(36, short * ratio))
 }

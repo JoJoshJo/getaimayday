@@ -14,6 +14,15 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 21) Big bloom hero and orange accents on /welcome. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends Sessions 18 to 20 if not pushed yet).
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Check in a new Incognito window, on the desktop and on your phone:** https://getaimayday.web.app/welcome/ and /welcome/fr/
+     - The top of the page (header and hero) is dark in both Light and Dark. The bloom is large, behind and to the right of the headline, and breathes slowly.
+     - "bad day" / "mauvaise journée" is orange. The text stays easy to read while the bloom breathes.
+     - Below the hero the page is white in Light: orange 01 / 02 / 03 on the cards and a short orange bar above each section title.
+     - On the phone: the bloom is above the text, the text is at the bottom-left, and the page scrolls when you swipe over the bloom.
+     - The app itself (https://getaimayday.web.app) has no orange except "Something's wrong" and the Avoid boxes.
 - [ ] (Session 20) Breathing bloom in the /welcome hero. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1969,3 +1978,88 @@ J wanted the 21st.dev "Breath Bloom": six petals breathing in, hold and out; the
 - vitest 646 (was 636), tsc, oxlint clean; build with the secret guard + lab check; precache 31 entries, as before.
 - s4 62 pass / 0 fail, demo 0 fail, fallback 0 fail, pwa offline reload OK, DevTools Issues 0, CSP 0 violations (csp.mjs visits /welcome/ and /welcome/fr/), welcome15 / theme17 / logo18b / how19 / bloom20 0 fail, `npm run check:hosting` all pass.
 - Lighthouse /welcome × EN/FR × desktop/mobile (4 runs): accessibility, best practices and SEO 100. Performance 99 / 100 desktop, 100 / 100 mobile.
+
+---
+
+## 2026-11-29 — Session 21: big bloom hero and orange accents on /welcome (Claude Code)
+
+**Brief (J):** make the /welcome hero a full-width dark band (#121416, both themes, ≥ 85vh) with the bloom filling it behind the text; dark petals, glow ~0.3; light text over a soft dark fade that keeps AA at every frame; phones ≥ 80vh, bloom behind, text bottom-left, scrolling works; reduced motion still. Orange (#f45b0b) as an accent on /welcome only: the 01/02/03, one headline phrase, bars above section titles; on white only large text or shapes. App keeps orange for danger only. Visual only, /welcome only. Commit, no push or deploy.
+
+**Start:** `pwd && git remote -v` → `/Users/joshlawson/Desktop/getaimayday`, origin JoJoshJo/getaimayday. Read MASTER.md and this file.
+
+**Decisions**
+1. **Header: part of the dark band.** The header and hero are wrapped in `data-theme="dark"` (`.w-band`), so the ink tokens apply inside in both themes: light logo and links, the orange "Something's wrong right now?" button (dark text, 5.40:1), EN/FR. The rule under the header is removed inside the band so it reads as one piece. Only these two elements are forced dark (tested: exactly two `data-theme="dark"` in Welcome.tsx).
+2. **Structure** (`src/welcome/Welcome.tsx`): `.w-page` no longer wraps the whole page. It is now: skip link → dark band with the header → `<main>` with the dark hero section, then a `.w-page` with the sections → `.w-page` with the footer. In the hero: `.w-hero__inner` (text, z-index 2), then `.w-hero__art` (the bloom, z-index 0). The text comes **first in the DOM** so Tab reaches "Open AIMayday" before the bloom; stacking is z-index only.
+3. **Bloom** (`BreathBloom.tsx`, `bloom.css`, `bloomMath.ts`): `.bloom` now fills its box (`height: 100%`, no radius, no phone height). Petals are 15% of the box's short side, max 200px (`petalSize(w, h, ratio, max)`; defaults unchanged). `GLOW = 0.3`. The hero is always dark, so the petals are always deep teal → teal → powder with `lighten`.
+   - Desktop (> 1200px): the art box starts 30% in, so the bloom's centre is about 65% across. I first tried 60%, but it put the breathing words on the text at 800 to 1100px.
+   - ≤ 1200px (tablets, small laptops, phones): the bloom is centred in the top 70% of the hero; the text sits bottom-left, starting at least 30vh down.
+   - Text column max 34rem.
+4. **Fade: 88%, not ~70%, and sized from the text, not the hero.** My first fade was a hero-wide gradient (88% to 38% of the width, gone at 68%; bottom-up on phones by percentage). The worst-frame check failed 28 of 96 readings: the orange phrase measured 1.19 to 2.31:1, the intro 1.25 to 2.42:1, and the headline on 360px phones 2.36:1. Cause: the fade's percentage stops don't follow the text, and the largest pose (keyboard or mouse pin, amplitude 2.5, scale 3.5) reaches far left. Fix: the fade is `.w-hero__text::before` (z-index -1 inside `.w-hero__inner`, so above the bloom and below the text, `pointer-events: none`):
+   - desktop: `linear-gradient(90deg, bg 88% … calc(100% - 13rem), transparent 100%)` over `inset: -100vh -14rem -100vh -100vw`, i.e. full strength to 1rem past the text, nothing 14rem past it;
+   - ≤ 1200px: `linear-gradient(180deg, transparent 0, bg 88% 9rem)` over `inset: -10rem -100vw -100vh -100vw`, i.e. 88% from 1rem above the text down.
+   - The text layer has `pointer-events: none` except the text block, so the mouse still plays with the bloom around the text.
+5. **Orange on /welcome only** (`welcome.css`):
+   - `.w-accent` on "bad day" / "mauvaise journée" (`heroAccent` in `copy.ts`, a substring of `heroTitle`; same words as before). Dark hero, so any size.
+   - `.w-section .how__num` (the 01/02/03, 2rem = large text, 3.31:1 on white, 5.58:1 on the dark note card).
+   - `.w-section > h2::before`: a 2.5rem × 4px bar above "How it works", "Incidents", "Privacy" (a shape, 3.31:1 on white).
+   - Nothing on white smaller than large text. The app CSS (styles.css, logo.css, howitworks.css, bloom.css) still uses orange only on the danger rules (tested separately).
+6. **Share image:** unchanged. It doesn't show the hero.
+7. **Phone note:** at 390 × 844 the header (logo, help button, EN/FR, nav on two lines) takes about 270px, so "Open AIMayday" sits just under the first screen. The hero is still ≥ 80vh, and the button is one short scroll away. Not changed, because shrinking the header is out of scope.
+
+**Files:** `src/welcome/Welcome.tsx`, `welcome.css`, `bloom.css`, `BreathBloom.tsx`, `bloomMath.ts`, `copy.ts`; `tests/design.test.ts`, `tests/welcome.test.ts`; `.brain/DESIGN.md` (Flat rule 3 and "One signal" exceptions, §6 "Big bloom hero" and "/welcome orange accents", bloom notes); screens in `.brain/screens/session21/`.
+
+**Tests** (654, was 646):
+- **Gradients:** the "no gradients" scan skips `welcome/bloom.css` and `welcome/welcome.css`. Gradients are pinned to `.bloom__petal`, `.bloom__glow` and the two `.w-hero__text::before` fades, which are on the Flat fill allow-list by exact value.
+- **Orange:** the allow-list adds `.w-accent`, `.w-section > h2::before` and `.w-section .how__num`. A new test checks that the app CSS uses orange on the danger rules only and that `w-accent` appears nowhere outside `src/welcome`. welcome.test pins the exact list of orange users in welcome.css and checks that `heroAccent` sits inside `heroTitle` (EN + FR).
+- **Session 21 block:**
+  - band: two `data-theme="dark"`, header inside, `bg`/`text`, ink bg #121416 and text #f2f4f4
+  - min-height 85vh / 80vh
+  - z-order: art 0, inner > 0, fade -1, pointer-events none; text before the bloom in the DOM
+  - fade colour and strength (≥ 70%), and that it covers the column
+  - petal ratio 0.15
+  - ink contrast for text, muted, brand, accent, and onPrimary on primary
+  - orange on white only as large text or shapes
+- **Session 20 tests updated:** glow 0.3; `.bloom` height 100%; the "after the text, never behind" test is replaced by the Session 21 tests.
+
+**Worst-frame contrast** (scratch `contrast21.mjs`, Chrome headless, final build):
+- **Method:** hide the hero text (colour transparent, the arrow icon hidden) and screenshot 40 frames 205 ms apart, which is more than one full there-and-back breath (8.02 s). Then pin the largest pose with the keyboard (25 × ArrowRight + ArrowUp). For each text box, take the **brightest** pixel and compute the ratio with the text colour.
+- **Coverage:** light/dark × 1440, 1280, 1100, 820 (tablet), 390, 360 (phones) × EN/FR. That is 96 readings, all pass.
+- **Worst per item:**
+  - headline 12.04:1 (needs 3)
+  - orange phrase 4.02:1 (FR, 360px; needs 3)
+  - intro 6.57:1 (needs 4.5)
+  - "See how it works" 8.22:1 (needs 4.5)
+  - The filled button has its own fill (onPrimary on primary ≥ 4.5, tested).
+
+**Chrome** (scratch `hero21.mjs`, 73 pass / 0 fail):
+- **Band and colours:** light/dark × desktop 1440 / phone 390 × EN/FR. The band is rgb(18,20,22) and full width; the page below is white in Light and dark in Dark. Text #f2f4f4, orange phrase, powder link, filled powder button, lighten blend, no horizontal overflow.
+- **Hero height and bloom:** the hero is ≥ 85vh / 80vh. The bloom is behind the text with the fade between; its centre is at 65% on desktop and 50% on phones. Petals are 15.0% of the short side, and the breathing words are clear of the text.
+- **Phone:** text bottom-left. A touch swipe on the hero (CDP synthesizeScrollGesture) scrolls the page.
+- **Below the hero:** orange numbers and title bars; the help button is still orange. The words cycle in both languages.
+- **Reduced motion:** still full flower, no words, 0 frames.
+- **Off-screen:** about 60 fps on screen, 0 off.
+- **Keyboard:** focus ring and label; an arrow pins, Escape releases.
+- **Touch:** a tap doesn't pin.
+- **CPU:** 6.7% at 1x and 1.9% at 4x throttling, about 61 fps. Same odd 1x > 4x pattern as Session 20; still well under the 15% check.
+
+**Checks** (final build)
+- vitest 654, tsc, oxlint clean.
+- Build with the secret guard and lab check; precache 31 entries, as before.
+- `npm run check:hosting` all pass.
+- s4 62 pass, demo 0 fail, fallback 0 fail, pwa offline reload OK.
+- DevTools Issues 0, CSP 0 violations (incl. /welcome/ and /welcome/fr/).
+- welcome15 / theme17 / logo18b / how19 0 fail. `bloom20.mjs` is retired: its "never behind the text" checks are what this session reverses; `hero21.mjs` replaces it.
+- Lighthouse /welcome × EN/FR × desktop/mobile (4 runs): accessibility, best practices and SEO 100. Performance 99 / 100 desktop, 100 / 100 mobile.
+- csp.mjs logs a 401 from the cloud AI call in headless Chrome (no App Check token), as in earlier sessions; it is not a CSP violation.
+
+**Screens:** `.brain/screens/session21/`
+- `welcome-en-{light,dark}-{desktop,phone}.png`
+- `…-mid-breath.png` (at "Hold") for each theme and device
+- `welcome-fr-{light,dark}-desktop.png`
+- `welcome-en-light-{desktop,phone}-how.png` (orange numbers and bars on white)
+- `welcome-en-light-desktop-reduced-motion.png`
+
+**Commit:** this commit (Session 21). Not pushed, not deployed.
+
+**Next:** J pushes, deploys, and checks /welcome in Incognito on desktop and phone (J TODO at the top).
+

@@ -5,6 +5,10 @@
  * icons; links in cards are outlined pills with a verb + object label.
  * No shadows, gradients, blur or glows. The accent (danger) colour is used only on the
  * "Something's wrong right now?" button in the header.
+ * Session 21: two /welcome-only exceptions (DESIGN.md, tested): the header + hero are one dark
+ * band with the breathing bloom behind the text and a dark fade (a gradient) between them;
+ * and orange as a decorative accent on this page only (one headline phrase, the 01/02/03
+ * numbers, short bars above section titles). In the app, orange still means danger only.
  */
 *,
 *::before,
@@ -199,13 +203,40 @@ a:not([class]) {
   color: var(--color-on-brand-soft);
 }
 
-/* ---- Hero ---- */
+/* ---- Hero (Session 21: one full-width dark band with the header) ---- */
+/* data-theme="dark" on .w-band forces the ink tokens inside it, in both themes. */
+.w-band {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.w-band .w-header {
+  border-bottom: 0;
+}
+
 .w-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); /* Session 20: text left, bloom right */
+  position: relative;
+  isolation: isolate;
+  display: flex;
   align-items: center;
-  gap: var(--space-7);
-  padding: var(--space-9) 0 var(--space-8);
+  min-height: 85vh;
+  overflow: hidden;
+}
+
+/* The bloom's box: the right of the hero, so its centre sits about 65% across. */
+.w-hero__art {
+  position: absolute;
+  inset: 0 0 0 30%;
+  z-index: 0;
+}
+
+.w-hero__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-top: var(--space-9);
+  padding-bottom: var(--space-9);
+  pointer-events: none; /* the bloom keeps its pointer play around the text */
 }
 
 .w-hero h1 {
@@ -216,9 +247,31 @@ a:not([class]) {
   line-height: var(--leading-tight);
 }
 
+/* The one orange phrase in the headline. On the dark hero, so any size is fine. */
+.w-accent {
+  color: var(--color-accent);
+}
+
 .w-hero__text {
+  position: relative;
   display: grid;
   gap: var(--space-5);
+  max-width: 34rem;
+  pointer-events: auto;
+}
+
+/* The fade between the bloom and the text, sized from the text block itself (not the hero)
+   so it always covers the whole text column: the hero colour at 88% from the left edge to
+   1rem past the text, then nothing 14rem past it. Behind the text, above the bloom (z-index -1
+   inside .w-hero__inner). 88%, not ~70%: at 70% the orange phrase fell under 3:1 over the
+   brightest frame. */
+.w-hero__text::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -100vh -14rem -100vh -100vw;
+  pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 88%, transparent) calc(100% - 13rem), transparent 100%);
 }
 
 .w-lead {
@@ -277,6 +330,22 @@ a:not([class]) {
 
 .w-section > h2 {
   font-size: 2rem;
+}
+
+/* Session 21: a short orange bar above each section title (a shape, 3.3:1 on white). */
+.w-section > h2::before {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: var(--border-accent);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+}
+
+/* Session 21: the 01/02/03 in the pinned cards, orange on /welcome only (2rem, large text). */
+.w-section .how__num {
+  color: var(--color-accent);
 }
 
 .w-section h3,
@@ -447,6 +516,27 @@ a:not([class]) {
   justify-items: start;
 }
 
+/* ---- Hero on tablets, small laptops and phones (≤1200px): bloom on top, text at the bottom ---- */
+@media (max-width: 1200px) {
+  .w-hero {
+    align-items: flex-end;
+    min-height: 80vh;
+  }
+  .w-hero__art {
+    inset: 0 0 30% 0;
+  }
+  /* Room for the bloom above the text: the text starts at least 30vh down. */
+  .w-hero__inner {
+    padding-top: max(var(--space-7), 30vh);
+    padding-bottom: var(--space-7);
+  }
+  /* The fade rises from the bottom: nothing 10rem above the text, 88% from 1rem above it down. */
+  .w-hero__text::before {
+    inset: -10rem -100vw -100vh -100vw;
+    background: linear-gradient(180deg, transparent 0, color-mix(in srgb, var(--color-bg) 88%, transparent) 9rem);
+  }
+}
+
 /* ---- 3 → 2 → 1 columns ---- */
 @media (max-width: 1024px) {
   .w-grid--3 {
@@ -455,20 +545,12 @@ a:not([class]) {
   .w-footer__cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .w-hero {
-    padding-top: var(--space-8);
-  }
 }
 
 @media (max-width: 760px) {
   .w-grid--3,
   .w-grid--2 {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .w-hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-    padding: var(--space-7) 0 var(--space-6);
   }
   .w-header__end {
     margin-left: 0;

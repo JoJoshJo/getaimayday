@@ -23,6 +23,7 @@
    - Also: the More menu and the contacts sheet (popovers need an edge).
    - Session 19: the three pinned **How it works** note cards (`.how__card`, `src/ui/howitworks.css`) on Home and /welcome: `noteBg` fill (white; `surface` in dark), 1px `rule` border, 16px radius, no shadow. The **only** place a tilt (±2deg) and a dashed line (the connector path) are allowed (tested).
    - Session 20: the **/welcome breathing bloom** (`src/welcome/bloom.css`) is the **only** place a gradient is allowed: radial gradients on the six petals (`bloom1` → `bloom2` → `bloom3`) and a faint powder-blue halo. Its breathing word sits on a small page-colour patch (`bg`) so it reads over any petal. Never in the app, never behind text (tested).
+   - Session 21: the **/welcome hero** is a full-width dark band (`#121416`, in both themes) with the bloom filling it **behind** the text, and one more gradient: the dark fade (`.w-hero__text::before`, the hero colour at 88% → 0) between the bloom and the text. /welcome only (tested).
    - Everything else has no fill and no border box: whitespace, and a single 1px `rule` line where a list needs separation.
 4. **Buttons:**
    - The main action is a filled dark pill (`.btn--strong`).
@@ -60,7 +61,7 @@
 
 1. **Readable under stress.** 18px body, sentence case, one main action per screen, high contrast, nothing moving unless the user caused it.
 2. **Friendly, not techy.** Soft corners, a calm colour per incident, a line icon next to words, warm neutrals.
-3. **One signal.** The red-orange accent means "act now" or "danger": only "Something's wrong" and urgent "Avoid" boxes.
+3. **One signal.** The red-orange accent means "act now" or "danger": only "Something's wrong" and urgent "Avoid" boxes. **Exception (Session 21): /welcome only**, orange is also a decorative accent (see "/welcome orange accents" in §6). The app never uses it that way (tested).
 4. **Honest and calm.** Plain words, no hype, no decoration that doesn't carry information. The source badge always tells the truth.
 5. **Works offline, looks the same offline.** Fonts are self-hosted and precached; icons are SVG, never font glyphs; no external requests.
 
@@ -81,6 +82,7 @@ Two themes: **Paper** (light, default) and **Ink** (dark). The device setting de
   - on "Something's wrong", the Avoid box and the fix-it attack warning (and the Avoid bar on paper)
   - Text on orange is dark (`#14181b`, 5.40:1); white on orange is 3.31:1 and fails AA.
   - The orange left the logo (now powder blue) and the /welcome hero buoy (now brand).
+  - Session 21 exception: on /welcome only, also a decorative accent (§6 "/welcome orange accents").
 - **Incident icons:** one colour for all five and the fix-its (`brand`); the icons tell them apart.
 - **Success:** green kept (`#2b6b40` light, `#7fcb98` dark); it reads as "done" and passes AA.
 - **"Not yet"** (`warn`): a cool slate instead of the old amber-brown, because orange is reserved for danger.
@@ -252,11 +254,24 @@ Body never below 16px. Line length capped at ~66ch.
 - **prefers-reduced-motion: reduce:** no tilt, no scaling; only the border turns `brand` on hover and focus.
 
 **Breathing bloom (Session 20, /welcome hero only)**: the 21st.dev "Breath Bloom" ported to `src/welcome/BreathBloom.tsx` + `bloom.css` + `bloomMath.ts` (no Tailwind, no packages). Six petals breathe in, hold, out (4 s each way, cubic-bezier(.8,0,.2,1)).
-- **Light:** white → `#a8c9c8` → `#2f6b69`, `multiply`. **Dark:** `#0f1a1a` → `#2f6b69` → `#a8c9c8`, `lighten`. Halo opacity 0.15 (source 0.35).
-- **Layout:** text left, bloom right (26rem tall); on phones below the text, 15rem (240 px). Never behind text. Not on the app Home: the crisis screens stay still.
+- **Light:** white → `#a8c9c8` → `#2f6b69`, `multiply`. **Dark:** `#0f1a1a` → `#2f6b69` → `#a8c9c8`, `lighten`. Halo opacity 0.15 (source 0.35). *Since Session 21 the hero is always dark, so only the dark petals and `lighten` show; halo 0.3.*
+- **Layout (Session 20, replaced by Session 21):** text left, bloom right (26rem tall); on phones below the text, 15rem. Not on the app Home: the crisis screens stay still.
 - **Words:** "Breathe in / Hold / Breathe out" (FR "Inspirez / Retenez / Expirez") in the centre, Google Sans Flex, sentence case, on a small `bg` patch. They are `aria-hidden`: a live region announcing every two seconds forever is too chatty. The bloom is a focusable region named "Breathing animation", with a screen-reader-only line about the keys.
 - **Pointer** (mouse/pen only, gentler ranges than the source): x spreads, y sizes; a click pins. **Keys:** arrows shape, Enter pins, Escape releases. No visible instructions. Touch just scrolls the page.
 - **Reduced motion:** one still full flower, no loop, no words. The loop stops off-screen and in a hidden tab.
+
+**Big bloom hero (Session 21, /welcome only)**: the header and the hero are one full-width dark band (`data-theme="dark"` on `.w-band`, so the ink tokens apply inside it in both themes; the rest of /welcome keeps the normal page background).
+- **Header:** inside the dark band (light logo and links, the orange "Something's wrong right now?" button, EN/FR), no rule under it, so the band reads as one piece.
+- **Hero:** at least 85vh on desktop, 80vh at 1200px and below. The bloom fills `.w-hero__art` behind the text: on desktop its box starts 30% in, so its centre sits about 65% across ("slightly right"); the text column is at most 34rem. At 1200px and below (tablets, small laptops, phones) the bloom is centred in the top 70% and the text sits at the bottom-left, starting at least 30vh down. Petals are 15% of the box's short side (36 to 200px). Halo 0.3. The breathing words stay in the bloom's centre, clear of the text.
+- **Fade:** the text block's `::before` (z-index -1 inside `.w-hero__inner`, so above the bloom and below the text), sized from the text itself so it always covers the whole column: desktop, the hero colour at 88% from the left edge to 1rem past the text, then nothing 14rem past it; at 1200px and below, from nothing 10rem above the text to 88% from 1rem above it down. 88% rather than the brief's ~70%: a first version with a hero-wide 70%-ish fade measured the orange phrase at 1.2 to 2.3:1 and the intro at 1.25 to 2.4:1 at the worst frame.
+- **Text:** `#f2f4f4` headline, `textMuted` intro, the filled powder "Open AIMayday" button (dark text), "See how it works" in powder blue. Worst-frame contrast is checked by hiding the text, sampling the brightest pixel behind each text box over a full breath and at the largest pose the keyboard or mouse can pin (numbers in SESSION_HANDOFF Session 21).
+- **Pointer:** the text layer lets the pointer through around the text, so the mouse bonus still works on the bloom; the text and buttons stay clickable.
+
+**/welcome orange accents (Session 21, /welcome only)**: racing orange `#f45b0b` as decoration on the landing page, never in the app (the app keeps it for danger only; tested).
+- One phrase in the hero headline: "bad day" / "mauvaise journée" (`.w-accent`; on the dark hero, any size).
+- The 01 / 02 / 03 numbers in the pinned cards (`.w-section .how__num`, 2rem: large text, 3.31:1 on white).
+- A short bar (2.5rem × 4px) above each section title (`.w-section > h2::before`, a shape).
+- On white, orange only for large text or shapes, never small body text.
 
 ## 7. Copy voice
 

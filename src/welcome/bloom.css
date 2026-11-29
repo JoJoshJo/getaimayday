@@ -1,7 +1,9 @@
 /*
  * Session 20: the breathing bloom in the /welcome hero (src/welcome/BreathBloom.tsx).
  * The one place a gradient is allowed (DESIGN.md §0, tested): radial gradients in the palette,
- * on the petals and a faint halo. Never behind text, never orange.
+ * on the petals and a faint halo. Never orange.
+ * Session 21: the bloom fills the dark hero band, behind the text. It fills whatever box
+ * welcome.css gives it (.w-hero__art); a dark fade there keeps the text readable.
  */
 :root,
 [data-theme='light'] {
@@ -20,9 +22,8 @@
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: 26rem;
+  height: 100%;
   overflow: hidden;
-  border-radius: var(--radius-md);
   touch-action: auto;
 }
 
@@ -104,12 +105,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bloom__word {
     display: none;
-  }
-}
-
-/* Phones: smaller, below the text. */
-@media (max-width: 760px) {
-  .bloom {
-    height: 15rem;
   }
 }
