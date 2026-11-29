@@ -78,8 +78,9 @@ describe('tokens', () => {
     expect(bad).toEqual([])
   })
   // Session 9: soft corners allowed, up to 16px (was 4px in design v1).
-  it('radius never above 16px', () => {
-    for (const v of Object.values(tokens.radius)) expect(parseFloat(v)).toBeLessThanOrEqual(16)
+  // Session 16 (Design v3: Flat): the pill radius is the one exception, and only on buttons and pills.
+  it('radius never above 16px, except the button pill', () => {
+    for (const [k, v] of Object.entries(tokens.radius)) if (k !== 'pill') expect(parseFloat(v)).toBeLessThanOrEqual(16)
   })
   for (const [name, palette] of Object.entries(tokens.color))
     for (const p of CONTRAST_PAIRS)
@@ -135,33 +136,82 @@ function deltaE(a: string, b: string): number {
   return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
 }
 
-describe('Session 11: the ransomware plan page wears the navy tint, apart from "Avoid", in both themes', () => {
-  it('the plan panel and its icon take the incident tint through data-tone', () => {
-    expect(css).toMatch(/\[data-tone='ransomware'\] \{ --tone: var\(--tint-ransomware\); --tone-ink: var\(--tint-ransomware-ink\); \}/)
-    expect(rule('.plan')).toMatch(/background: var\(--tone/)
-    expect(rule('.plan__icon')).toMatch(/color: var\(--tone-ink/)
-    const view = readFileSync(join(SRC, 'features', 'incident', 'IncidentView.tsx'), 'utf8')
-    expect(view).toMatch(/tone=\{plan\.incident\}/)
+// ---- Session 16: Design v3, Flat ----
+const welcomeCss = readFileSync(join(SRC, 'welcome', 'welcome.css'), 'utf8')
+/** Every innermost CSS rule as { sel, body }, comments removed. */
+function rules(text: string) {
+  return [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2] }))
+}
+const allRules = [...rules(css), ...rules(welcomeCss)]
+/**
+ * The only places a filled background is allowed (Design v3 rule 3). Anything not listed
+ * (a tinted card, a grey section panel, a coloured status box) fails.
+ */
+const FILLS: Record<string, RegExp> = {
+  'var(--color-bg)': /./, // the page colour itself: body, inputs, menus, the preview box
+  transparent: /./,
+  none: /./,
+  currentColor: /^\.chip__dot$/,
+  'var(--color-primary)': /btn|toggle button\[aria-pressed|w-skip|w-lang a\[aria-current/, // filled main buttons, selected toggle
+  'var(--color-accent)': /^\.btn-mayday$|^\.w-help$/, // "Something's wrong", nothing else
+  'var(--color-avoid-bg)': /^\.donot$|^\.fixit__attack$/, // Avoid and the attack warning
+  'var(--color-bg2)': /:hover|^\.log__confirm$|^\.preview$|^\.demo-banner$|^\.thumb--empty$|^\.lab__pre$/, // hover, confirm steps, the demo line
+  'var(--color-info-bg)': /^\.update__inner$/, // New version ready
+  'var(--color-warn-bg)': /^\.pack__retry$/, // an error with a retry
+  'var(--color-ok)': /^\.progress__seg--done$|input:checked \+ \.check__box$/, // progress and the tick
+  'var(--color-rule)': /^\.progress__seg$/,
+  'var(--color-text)': /^\.sg__bar$|^\.sheet::backdrop$/,
+}
+
+describe('Session 16 (Design v3: Flat): one plain background, tints only on icons', () => {
+  it('no background anywhere uses an incident tint (--tone or --tint-*)', () => {
+    const bad = allRules.filter((r) => /background[^;]*var\(--(tone|tint-)/.test(r.body)).map((r) => r.sel)
+    expect(bad).toEqual([])
+  })
+  it('a filled background is used only on an allowed element (Avoid, errors, inputs, preview, confirm, banners, buttons)', () => {
+    const bad: string[] = []
+    for (const r of allRules)
+      for (const m of r.body.matchAll(/background(?:-color)?:\s*([^;]+);/g)) {
+        const allowed = FILLS[m[1].trim()]
+        if (!allowed || !allowed.test(r.sel)) bad.push(`${r.sel} → ${m[1].trim()}`)
+      }
+    expect(bad).toEqual([])
+  })
+  it('incident colours are only ever the colour of an icon', () => {
+    const bad = allRules.filter((r) => /var\(--(tone-ink|tint-[\w-]+-ink)/.test(r.body) && !/--tone-ink: var/.test(r.body) && !/icon|svg/.test(r.sel)).map((r) => r.sel)
+    expect(bad).toEqual([])
+    for (const sel of ['.plan__icon', '.tile__icon', '.openinc__icon']) expect(rule(sel)).toMatch(/color: var\(--tone-ink/)
+  })
+  it('the plan page, the tiles and the open incident row have no fill; the plan still carries its incident through data-tone', () => {
+    expect(rule('.plan')).not.toMatch(/background/)
+    expect(rule('.tile')).toMatch(/background: transparent/)
+    expect(rule('.openinc__link')).not.toMatch(/background|warn/)
+    expect(readFileSync(join(SRC, 'features', 'incident', 'IncidentView.tsx'), 'utf8')).toMatch(/tone=\{plan\.incident\}/)
+    const open = readFileSync(join(SRC, 'features', 'log', 'OpenIncidents.tsx'), 'utf8')
+    expect(open).toMatch(/data-tone=\{r\.incident\}/)
+    expect(open).toMatch(/INCIDENT_ICON\[r\.incident\]/)
+  })
+  it('secondary buttons are outlined pills, the main action is filled', () => {
+    expect(rule('.btn')).toMatch(/border: var\(--border-hair\) solid var\(--color-rule-strong\)/)
+    expect(rule('.btn')).toMatch(/border-radius: var\(--radius-pill\)/)
+    expect(rule('.btn')).toMatch(/background: transparent/)
+    expect(rule('.btn--strong:not(:disabled)')).toMatch(/background: var\(--color-primary\)/)
+  })
+  it('the pill radius is only used on buttons, pills and toggles', () => {
+    const bad = allRules.filter((r) => /--radius-pill/.test(r.body) && !/btn|check$|toggle|chip|badge|ready__state|openinc__go|w-help|w-lang|w-link/.test(r.sel)).map((r) => r.sel)
+    expect(bad).toEqual([])
   })
   for (const theme of ['paper', 'ink'] as const)
-    it(`${theme}: ransomware panel vs "Avoid" background ΔE ≥ 9.7, icon ink vs accent ΔE ≥ 30`, () => {
-      const c = tokens.color[theme], r = tokens.tint[theme].ransomware
-      expect(deltaE(r.bg, c.avoidBg)).toBeGreaterThanOrEqual(9.7)
-      expect(deltaE(r.ink, c.accent)).toBeGreaterThanOrEqual(30)
+    it(`${theme}: the "Avoid" box is still clearly apart from the page (fill ΔE ≥ 5, accent bar ≥ 3:1, text ≥ 4.5:1)`, () => {
+      const c = tokens.color[theme]
+      expect(rule('.donot')).toMatch(/background: var\(--color-avoid-bg\)/)
+      expect(rule('.donot')).toMatch(/border-left: var\(--border-accent\) solid var\(--color-accent\)/)
+      expect(deltaE(c.avoidBg, c.bg)).toBeGreaterThanOrEqual(5)
+      expect(contrast(c.accent, c.bg)).toBeGreaterThanOrEqual(3)
+      expect(contrast(c.text, c.avoidBg)).toBeGreaterThanOrEqual(4.5)
+      // The Avoid colour is still not an incident colour.
+      for (const t of Object.values(tokens.tint[theme])) expect(deltaE(t.ink, c.accent)).toBeGreaterThanOrEqual(30)
     })
-})
-
-describe('Session 11: the open incident card uses its own incident tint', () => {
-  it('each open incident row sets data-tone from its incident and shows its icon', () => {
-    const src = readFileSync(join(SRC, 'features', 'log', 'OpenIncidents.tsx'), 'utf8')
-    expect(src).toMatch(/data-tone=\{r\.incident\}/)
-    expect(src).toMatch(/INCIDENT_ICON\[r\.incident\]/)
-  })
-  it('the card is filled with the tone, never the warn colour', () => {
-    expect(rule('.openinc__link')).toMatch(/background: var\(--tone/)
-    expect(rule('.openinc__icon')).toMatch(/color: var\(--tone-ink/)
-    expect(rule('.openinc')).not.toMatch(/warn/)
-  })
 })
 
 describe('Session 11: progress reads "0 of 16 done", the current step is never filled', () => {

@@ -1,6 +1,8 @@
 /*
  * Session 15: /welcome landing page. Direction C (DESIGN.md): Google Sans Flex, warm
  * neutrals, soft corners (max 16px), tokens only (src/ui/tokens.ts via applyTokens).
+ * Design v3: Flat (Session 16): one plain page background, no tinted cards; colour only on
+ * icons; links in cards are outlined pills with a verb + object label.
  * No shadows, gradients, blur or glows. The accent (danger) colour is used only on the
  * "Something's wrong right now?" button in the header.
  */
@@ -121,7 +123,11 @@ a:hover {
   text-decoration: none;
 }
 
-.w-nav a:hover,
+.w-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
 .w-lang a:hover {
   background: var(--color-bg2);
 }
@@ -139,9 +145,9 @@ a:hover {
   display: inline-flex;
   align-items: center;
   min-height: var(--size-tap);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-5);
   border: var(--border-strong) solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: var(--weight-bold);
@@ -158,7 +164,7 @@ a:hover {
   display: flex;
   flex: none; /* never squeezed: EN and FR always both visible */
   border: var(--border-hair) solid var(--color-rule);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
@@ -223,8 +229,8 @@ a:hover {
   align-items: center;
   min-height: var(--size-btn);
   padding: 0 var(--space-6);
-  border: var(--border-strong) solid transparent;
-  border-radius: var(--radius-sm);
+  border: var(--border-hair) solid var(--color-primary);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font-weight: var(--weight-semibold);
@@ -232,7 +238,8 @@ a:hover {
 }
 
 .w-btn:hover {
-  border-color: var(--color-text-muted);
+  outline: var(--border-hair) solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .w-link {
@@ -268,7 +275,7 @@ a:hover {
 
 .w-grid {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -282,26 +289,34 @@ a:hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Design v3: an item sits on the page: small coloured icon, title, two sentences, a pill link. */
 .w-card {
   display: grid;
   align-content: start;
+  justify-items: start;
   gap: var(--space-3);
-  padding: var(--space-6);
-  border-radius: var(--radius-md);
-  background: var(--color-bg2);
 }
 
 .w-card--flat {
-  background: var(--color-surface);
-  border: var(--border-hair) solid var(--color-rule);
+  padding-top: var(--space-4);
+  border-top: var(--border-hair) solid var(--color-rule);
 }
 
 .w-card__icon {
-  color: var(--color-text);
+  color: var(--color-info);
 }
 
+/* Links in cards: outlined pill, verb + object ("Prepare your business"). */
 .w-card .w-link {
   margin-top: var(--space-2);
+  padding: 0 var(--space-5);
+  border: var(--border-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+
+.w-card .w-link:hover {
+  background: var(--color-bg2);
 }
 
 .w-list {
@@ -313,11 +328,10 @@ a:hover {
 .w-wide {
   display: grid;
   align-content: start;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: var(--color-bg2);
+  gap: var(--space-5);
 }
 
+/* The screenshot is the one framed thing: a thin line around it, no panel. */
 .w-wide img {
   display: block;
   width: 100%;
@@ -325,16 +339,16 @@ a:hover {
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: top left;
-  border-bottom: var(--border-hair) solid var(--color-rule);
+  border: var(--border-hair) solid var(--color-rule);
+  border-radius: var(--radius-md);
 }
 
 .w-wide__body {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-6);
 }
 
-/* Incident tiles: the app's incident tints. */
+/* Incident tiles: the incident colour is the icon only (Design v3). */
 [data-tone='ransomware'] { --tone: var(--tint-ransomware); --tone-ink: var(--tint-ransomware-ink); }
 [data-tone='bec'] { --tone: var(--tint-bec); --tone-ink: var(--tint-bec-ink); }
 [data-tone='phishing'] { --tone: var(--tint-phishing); --tone-ink: var(--tint-phishing-ink); }
@@ -343,17 +357,18 @@ a:hover {
 
 .w-tile {
   display: grid;
+  align-content: start;
   gap: var(--space-2);
   height: 100%;
-  padding: var(--space-5) var(--space-6);
-  border: var(--border-strong) solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--tone, var(--color-bg2));
+  padding: var(--space-4) 0;
+  border-top: var(--border-hair) solid var(--color-rule);
   text-decoration: none;
 }
 
-.w-tile:hover {
-  border-color: var(--tone-ink, var(--color-text));
+.w-tile:hover .w-tile__title {
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-strong);
+  text-underline-offset: 0.2em;
 }
 
 .w-eyebrow {
@@ -472,9 +487,5 @@ a:hover {
   }
   .w-footer__cols {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .w-card,
-  .w-wide__body {
-    padding: var(--space-5);
   }
 }

@@ -11,8 +11,8 @@
 /** Paper = light theme (default). White page, warm neutrals. */
 const paper = {
   bg: '#ffffff',
-  bg2: '#f2eee8', // soft panels, hero, quiet buttons
-  surface: '#faf8f5', // cards on the page
+  bg2: '#f2eee8', // hover states, the demo line, confirm steps (Design v3: no section panels)
+  surface: '#faf8f5', // kept for the styleguide; Design v3 has no cards on the page
   rule: '#e6e0d7',
   ruleStrong: '#2a2420', // checkbox ring, focus-level borders
   text: '#2a2420',
@@ -58,7 +58,7 @@ const ink: typeof paper = {
 
 export type ColorToken = keyof typeof paper
 
-/** One calm colour per incident (and one for IT fix-its): tile + plan background, icon ink. */
+/** One calm colour per incident (and one for IT fix-its). Design v3 (Session 16): only `ink` is used, on icons; `bg` is no longer a fill anywhere. */
 const tintPaper = {
   ransomware: { bg: '#e8ebf5', ink: '#34497a' },
   bec: { bg: '#f8f3d6', ink: '#6b5a08' },
@@ -109,8 +109,8 @@ export const tokens = {
   /** 4px base. */
   space: { 1: '4px', 2: '8px', 3: '12px', 4: '16px', 5: '24px', 6: '32px', 7: '48px', 8: '64px', 9: '96px' },
 
-  /** Soft corners, max 16px (DESIGN.md §4). */
-  radius: { none: '0', sm: '12px', md: '16px' },
+  /** Soft corners, max 16px (DESIGN.md §4). Session 16 (Design v3: Flat): `pill` is the one exception, for buttons only. */
+  radius: { none: '0', sm: '12px', md: '16px', pill: '999px' },
 
   border: { hair: '1px', mid: '1.5px', strong: '2px', accent: '4px' },
 

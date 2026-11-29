@@ -1,8 +1,56 @@
-# AIMAYDAY · DESIGN SPEC (v2, 2026-11-26)
+# AIMAYDAY · DESIGN SPEC (v2, 2026-11-26; v3 Flat, 2026-11-29)
 
 > Direction: **Warm and human** (chosen by J, Session 9, from three previews; see `.brain/screens/redesign/`).
 > The user is a stressed small-business office manager, not an IT person. v1 ("editorial emergency manual": all caps, mono labels, ruled lines) was "too IT".
 > Source of truth for visual decisions. All values live in `src/ui/tokens.ts`; nothing else hard-codes a color, font or size.
+
+---
+
+## 0. Design v3: Flat (Session 16, 2026-11-29). Overrides §2 to §6 where they differ
+
+> J: "All those little colored boxes all over the website (navy, gold, blue, green, brown) don't look professional. The background should be plain and unified. Only use a box when it's really needed. The goal is easy navigation."
+> Model: developer.android.com/design. One plain page; sections sit directly on it; each item is a small coloured icon, a title, 2 or 3 lines and an outlined pill with a verb + object label; colour only in icons; generous whitespace; columns that collapse on phones.
+
+**Rules**
+1. **One background per theme** for the whole page: Paper `bg` #ffffff, Ink `bg` #191614. No section panels, no tinted cards.
+2. **Incident tints only on icons** (`--tone-ink`). `--tone` / `tint.*.bg` is never a fill (still in tokens.ts, unused, contrast-tested).
+3. **Boxes only for:**
+   - "Avoid" and errors (`.donot`, `.fixit__attack` with the accent left bar, `.pack__retry`)
+   - inputs and the exact-text preview (`.input`, `.preview__box`)
+   - confirm steps (`.log__confirm`, the `.preview` step before sending)
+   - the "New version ready" banner
+   - the demo data line (now thin and quiet: `bg2` + muted text, was the brown warn fill)
+   - Also: the More menu and the contacts sheet (popovers need an edge).
+   - Everything else has no fill and no border box: whitespace, and a single 1px `rule` line where a list needs separation.
+4. **Buttons:**
+   - The main action is a filled dark pill (`.btn--strong`).
+   - "Something's wrong" is the only filled danger button (accent, pill).
+   - Secondary actions are outlined pills: 1px `ruleStrong` border, `radius.pill` (999px), transparent, `bg2` on hover.
+   - `radius.pill` is the one exception to the 16px rule, allowed only on buttons, pills and toggles (tested).
+   - Quiet text buttons stay underlined text.
+5. Google Sans Flex, sentence case, AA contrast, 44px targets and 3px focus rings are unchanged.
+
+**Applied**
+- **Top bar:** the current page is underlined, not a grey box. The status chip is a coloured dot and words with no fill (ok on bg 6.40, warn on bg 6.71).
+- **Home:** "What is happening?" sits on the page. The incident tiles are plain rows: tinted icon, title, one line, a thin divider, the whole row clickable, and the title underlines on hover. The open incident is a plain row between two lines, with "Continue" as an outlined pill. The fix-it tiles are rows in columns.
+- **Plan:** no tinted panel. The toolbar (Previous / Next step / Show all steps) ends with a line. The step is plain content; in "Show all steps" a line separates steps. Empty progress segments are now `rule` (they were page white on the tint). "Mark done" is an outlined pill, and green outline + green text when done. "Logged" is green text. "All done" is green text under a line. Contacts and Ask are outlined pills. Avoid is unchanged.
+- **Log and Back online:** sections under a line, not cards. The 6 document buttons are outlined pills. Saved documents were already sections with a divider.
+- **Get ready, Contacts, Setup, Pack:** rows with dividers. The Get ready state is coloured words in an outlined pill (no green or brown fill). Answers under a step have a thin left line, not a grey panel. Source badges are outlined pills in the info colour (new contrast pair: info on bg).
+- **/welcome:**
+  - Cards sit on the page: an info-coloured icon above the title, two sentences, and an outlined pill link.
+  - The wide items are the screenshot (1px frame, 16px corners) with the text under it.
+  - The incident grid is lines with tinted icons. Privacy columns sit under a line.
+  - The help button, "Open AIMayday" and EN/FR are pills.
+- **Styleguide:** the tone swatches are a line and the icon in its ink.
+
+**Enforced in `tests/design.test.ts`:**
+- no background uses `--tone` or `--tint-*`
+- every filled background in styles.css and welcome.css must be on an allow-listed element (a new tinted card or grey panel fails with its selector)
+- `--tone-ink` only on icons
+- `.plan`, `.tile` and `.openinc__link` have no fill
+- `.btn` is an outlined pill
+- the pill radius is used only on buttons, pills and toggles
+- the Avoid box stays apart from the page (ΔE ≥ 5, accent bar ≥ 3:1, text ≥ 4.5:1), and no icon ink is near the accent
 
 ---
 

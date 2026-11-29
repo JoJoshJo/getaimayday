@@ -14,6 +14,15 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 16) Design v3: Flat (fewer boxes, outlined pill buttons). Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Test in a new Incognito window** (no old service worker, no cached CSS):
+     - https://getaimayday.web.app/ : Home, a plan, Back online
+     - https://getaimayday.web.app/welcome/ and /welcome/fr/
+     - On your phone too. Check both light and dark if you can (the system setting).
+  4) Before / after screenshots: `.brain/screens/session16/` (Home, plan, Back online, /welcome × light/dark × desktop/phone).
+  5) Not finished: Lighthouse **mobile FR** (10 runs) hung and was not re-run. The other 30 runs score 100 for accessibility, best practices and SEO. Optional, about 5 min: `PAGES=home,plan,ready,incidents,contacts,pack,setup,fixit,print,welcome LANGS=fr MOBILE=1 node lh.mjs ~/Desktop/getaimayday lh16m` in the scratch pw folder, or run Lighthouse in Chrome DevTools on two FR pages.
 - [ ] (Session 15b) /welcome redirect loop fixed in firebase.json. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1430,4 +1439,75 @@ Rules followed: no change to AI routing, prompts, schemas, Pack, triage or plan 
 **301 note:** the broken deploy sent 301s, which browsers cache. After the new deploy J should test in Incognito or clear the cache (J TODO). The fixed config sends no /welcome redirect at all.
 
 **Seen, not changed:** /welcome/ has no Cache-Control header. The `**/*.@(html|webmanifest)` rule does not match the clean URL, and only `/` has its own no-cache rule, so Hosting's default browser cache (up to 1 h) applies to the landing page. This is harmless, but a later content update could show up to an hour late. A `"/welcome/**"` no-cache header would fix it. It was left out because this session was the loop fix only.
+
+
+## 2026-11-29 — Session 16: Design v3, Flat, after developer.android.com/design (Claude Code)
+
+J: "All those little colored boxes all over the website (navy, gold, blue, green, brown) don't look professional. The background should be plain and unified. Only use a box when it's really needed."
+
+**Scope: visual layer only.**
+- Changed: `src/ui/styles.css`, `src/welcome/welcome.css`, `src/ui/tokens.ts` (+`radius.pill`, comments), `src/ui/contrast.ts` (+1 pair), `tests/design.test.ts`, `.brain/DESIGN.md`, and the 4 /welcome app screenshots (re-taken because the app's look changed).
+- Not changed: no .tsx, no wording, routes, flows, AI, prompts, data or content order (`git diff --stat` shows no component file).
+
+**Steps**
+1. `pwd && git remote -v` (JoJoshJo/getaimayday). Read all of styles.css (2216 lines), tokens.ts, design.test.ts and DESIGN.md, and the markup for the tiles, plan, steps and open incidents.
+2. **Before screenshots:** `scratchpad/pw/shots16.mjs <repo> <out> <tag>` loads the demo data, starts a ransomware incident (1 step ticked, 1 note), then shoots:
+   - Home (full page), the plan (viewport), the Back online section with the preview open, and /welcome (full page)
+   - light/dark × 1440 desktop / 390 phone
+   - into `.brain/screens/session16/*-before.png`
+   - The scratch Playwright install had been partly cleaned (`playwright-core/index.js` missing), so I reinstalled it in the scratch folder only.
+3. **Design v3 rules written into `.brain/DESIGN.md` §0:**
+   - one background per theme
+   - tints only on icons
+   - boxes only for Avoid/errors, inputs + exact-text preview, confirm steps, the update banner and the demo line (plus the More menu and the contacts sheet, which need an edge)
+   - primary = filled dark pill; "Something's wrong" = the only filled danger button; secondary = outlined pill (1px)
+4. **styles.css** (48 rule edits, scripted with exact-match asserts):
+   - **Top bar:** the current page is underlined (was a grey box). The status chip is a dot + coloured words, no fill.
+   - **Home:** `.home__lead` has no panel. The tiles are plain rows: tinted icon, title, one line, a 1px divider, the whole row clickable, the title underlined on hover. The open incident is a row between lines, with "Continue" as an outlined pill.
+   - **Plan:** `.plan` has no tinted panel. The toolbar ends with a line. A step is plain content, with a line between steps in "Show all". Empty progress segments are `rule` (they were page white on the tint). "Mark done" is an outlined pill, green outline + text when done. "Logged" and "All done" are green text, no fill.
+   - **Buttons:** `.btn` is an outlined pill (1px `ruleStrong`, `bg2` on hover). `.btn--strong` is a filled primary pill. `.btn-mayday` is a pill. Disabled keeps a faint outline.
+   - **Log and Back online:** sections under a line (were cards inside a card); `.log .online` override removed. The 6 document buttons become pills through `.btn`. Saved documents already used a divider.
+   - **Found on screen, Contacts, Setup, Pack, Get ready:** lines, not cards. The Get ready state and source badges are outlined pills with coloured text. Answers under a step have a thin left line (no grey panel; the `.packans .btn` background override is gone).
+   - **Fix-it "Looks like an attack?":** gets the Avoid accent bar (same family as Avoid).
+   - **Demo line:** thin `bg2` + muted text (was the brown warn fill).
+   - **Styleguide:** tone swatches are a line + the icon in its ink.
+   - Mark done: the circle first touched the pill edge (double ring), fixed with 8px left padding.
+5. **welcome.css:**
+   - Cards sit on the page: an info-coloured icon above the title, two sentences, and an outlined pill link (verb + object). The hero "See how it works" stays a text link.
+   - Wide items are the screenshot with a 1px frame and 16px corners, the text under it.
+   - Incident tiles are lines + tinted icons. Privacy columns sit under a line.
+   - The help button, "Open AIMayday" and EN/FR are pills. The accent is still used once (on the help button).
+6. **tests/design.test.ts:**
+   - The Session 11 "navy plan panel vs Avoid" and "open incident card tint" tests are replaced by **Session 16 (Design v3: Flat)**:
+     - (a) no background uses `--tone`/`--tint-*`
+     - (b) every filled background in styles.css + welcome.css must be on an allow-listed element (`FILLS` map: token → allowed selectors); any other fill fails with its selector
+     - (c) `--tone-ink` only on icon/svg rules, and the plan, tile and open-incident icons use it
+     - (d) `.plan`, `.tile` and `.openinc__link` have no fill; data-tone and the icons are still wired
+     - (e) `.btn` is an outlined pill, `.btn--strong` filled
+     - (f) `--radius-pill` only on buttons, pills and toggles
+     - (g) per theme: Avoid keeps `avoidBg` + the accent bar, avoidBg vs bg ΔE ≥ 5, accent ≥ 3:1, text on avoidBg ≥ 4.5:1, every icon ink ΔE ≥ 30 from the accent
+   - The radius test allows only `pill` above 16px. `contrast.ts`: + info on bg (badges and /welcome icons now sit on the page).
+   - **Mutation check:** a tint fill put back on `.tile` and a grey fill on `.home__lead` make 3 tests fail and name both selectors; then restored.
+7. Rebuilt; `welshots.mjs` re-took the 4 /welcome screenshots in the new look; after screenshots in `.brain/screens/session16/*-after.png` (32 files total). Also looked at Get ready, Contacts, Pack, Setup, Incidents and a fix-it in both themes (`scratchpad/pw/pages16.mjs`, scratch only).
+
+**Checks**
+- vitest 551 (was 546), tsc, oxlint clean; build with the secret guard + lab check.
+- `s4.mjs` 62 pass / 0 fail (BLOCKS=home,log,triage,setup,pack,ask,online,ready,fixit, REPO_IMG=public/lab/s2-1.png) and demo alone 5 / 0.
+  - Running demo in the same run as pack/online fails those two blocks, because demo wipes the data first. That is how the script works, not this session.
+- fallback pass; `pwa.mjs` offline reload OK; `csp.mjs` 0 violations (incl. /welcome); `issues.mjs` TOTAL 0.
+- `welcome15.mjs` 56 pass / 0 fail (targets ≥ 44px, columns 3/2/1, accent once). Its firebase-redirect check was updated for 15b: there must be no /welcome redirect.
+- `navchk.mjs`: nav on one row at 320/360/390 in EN and FR. `npm run check:hosting` all pass.
+- **Lighthouse** (10 pages: home, plan, ready, incidents, contacts, pack, setup, fixit, print, welcome):
+  - Desktop EN + FR and mobile EN: accessibility 100, best practices 100, SEO 100 on all 30.
+  - Mobile FR (10 runs) hung and was stopped as-is, not re-run (J TODO).
+  - Performance (not a requirement): 100 on most, contacts 86 desktop / 76 mobile, print 98 / 76, home 99 / 94. Contacts and print were not in earlier Lighthouse runs, so there is no baseline to compare.
+
+**Could not flatten (kept, on purpose):**
+- the Avoid box and the fix-it attack warning (danger needs to stand out)
+- inputs and the exact-text preview box
+- the preview / confirm step before sending (`.preview`, `.log__confirm`)
+- "New version ready" and the Pack retry note (errors)
+- the demo line (now quiet)
+- the More menu and the contacts dialog (popovers need an edge)
+- the EN/FR toggle (a segmented control, now a pill)
 \n

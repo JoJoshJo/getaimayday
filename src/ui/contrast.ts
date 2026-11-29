@@ -32,6 +32,7 @@ export const CONTRAST_PAIRS = [
   { fg: 'warn', bg: 'bg', min: 4.5 },
   { fg: 'warn', bg: 'warnBg', min: 4.5 },
   { fg: 'info', bg: 'infoBg', min: 4.5 },
+  { fg: 'info', bg: 'bg', min: 4.5 }, // Session 16: source badges and /welcome icons on the page
   { fg: 'ruleStrong', bg: 'bg', min: 3 },
   { fg: 'focus', bg: 'bg', min: 3 },
 ] as const

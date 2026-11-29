@@ -1,8 +1,11 @@
 /*
- * AIMayday · "Warm and human" (DESIGN.md v2, Session 9).
+ * AIMayday · "Warm and human" (DESIGN.md v2, Session 9) · Design v3: Flat (Session 16).
  * Layout and component styles only. Every color, font, size, radius and
  * duration comes from src/ui/tokens.ts via CSS custom properties.
- * Soft corners (max 16px), soft tints, sentence case. No shadows, gradients, blur or glows.
+ * Design v3: one plain page background, content sits on it. Incident tints only on icons.
+ * Boxes only for: Avoid / errors, inputs and the exact-text preview, confirm steps, the
+ * update banner and the demo line. Secondary buttons are outlined pills.
+ * Soft corners (max 16px, pills for buttons), sentence case. No shadows, gradients, blur or glows.
  */
 
 /* ---------- Base ---------- */
@@ -185,11 +188,20 @@ svg {
 
 .topbar__nav a:hover,
 .navmore summary:hover {
-  background: var(--color-bg2);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
 }
 
+/* Design v3: the current page is underlined, not a grey box. */
 .topbar__nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-strong);
+  text-underline-offset: 0.35em;
+}
+
+.navmore__menu a:hover {
   background: var(--color-bg2);
+  text-decoration: none;
 }
 
 .navmore {
@@ -275,14 +287,17 @@ svg {
   inset: -6px 0;
 }
 
+/* Design v3: a coloured dot and words, no filled box. */
 .chip--ok {
   color: var(--color-ok);
-  background: var(--color-ok-bg);
 }
 
 .chip--warn {
   color: var(--color-warn);
-  background: var(--color-warn-bg);
+}
+
+a.chip:hover {
+  text-decoration: underline;
 }
 
 .chip__dot {
@@ -297,7 +312,7 @@ svg {
 .toggle {
   display: inline-flex;
   border: var(--border-hair) solid var(--color-rule);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
@@ -325,7 +340,9 @@ svg {
   outline-offset: -4px;
 }
 
-/* ---------- Tones: one calm colour per incident, one for IT fix-its ---------- */
+/* ---------- Tones: one calm colour per incident, one for IT fix-its ----------
+   Design v3 (Session 16): --tone-ink colours icons only. --tone (the tint fill) is set
+   here for completeness but no rule may use it as a background (tests/design.test.ts). */
 
 [data-tone='ransomware'] { --tone: var(--tint-ransomware); --tone-ink: var(--tint-ransomware-ink); }
 [data-tone='bec'] { --tone: var(--tint-bec); --tone-ink: var(--tint-bec-ink); }
@@ -343,18 +360,10 @@ svg {
   font-size: var(--type-label);
 }
 
+/* Design v3: the plan sits on the page; its colour is only the icon. */
 .plan {
   container-type: inline-size;
   margin-top: var(--space-5);
-  padding: var(--space-5) var(--space-4) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--tone, var(--color-bg2));
-}
-
-@media (min-width: 640px) {
-  .plan {
-    padding: var(--space-6) var(--space-6) var(--space-5);
-  }
 }
 
 .plan__head {
@@ -412,7 +421,7 @@ svg {
 
 .progress__seg {
   flex: 1;
-  background: var(--color-bg);
+  background: var(--color-rule);
 }
 
 .progress__seg--done {
@@ -433,9 +442,11 @@ svg {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  padding: 0 0 var(--space-4);
+  padding: 0 0 var(--space-5);
+  border-bottom: var(--border-hair) solid var(--color-rule);
 }
 
+/* Design v3: secondary buttons are outlined pills (1px), the main action is a filled pill. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -443,9 +454,9 @@ svg {
   gap: var(--space-2);
   min-height: var(--size-btn);
   padding: 0 var(--space-5);
-  border: var(--border-strong) solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg2);
+  border: var(--border-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--color-text);
   font: inherit;
   font-size: var(--type-small);
@@ -457,20 +468,26 @@ svg {
 }
 
 .btn:hover:not(:disabled) {
-  border-color: var(--color-text);
+  background: var(--color-bg2);
 }
 
 .btn--strong:not(:disabled) {
+  border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
 
 .btn--strong:hover:not(:disabled) {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  text-decoration: none;
+  outline: var(--border-hair) solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .btn--quiet {
   padding-inline: var(--space-2);
+  border-color: transparent;
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -479,13 +496,14 @@ svg {
 
 .btn--quiet:hover:not(:disabled) {
   border-color: transparent;
+  background: transparent;
   text-decoration-thickness: var(--border-strong);
 }
 
-/* Session 11: unavailable, not a different kind of button: same shape, no fill, no border, grey. */
+/* Session 11: unavailable, not a different kind of button: same shape, no fill, grey (v3: faint outline). */
 .btn:disabled {
   background: transparent;
-  border-color: transparent;
+  border-color: var(--color-rule);
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
@@ -499,7 +517,7 @@ svg {
   line-height: var(--leading-title);
   text-align: left;
   border: var(--border-strong) solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-family: var(--font-display);
@@ -516,17 +534,19 @@ svg {
 
 .steps {
   display: grid;
-  gap: var(--space-3);
 }
 
+/* Design v3: a step is plain content on the page; "Show all steps" separates them with a line. */
 .step {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
+  padding: var(--space-5) 0;
   max-width: 52rem;
+}
+
+.step + .step {
+  border-top: var(--border-hair) solid var(--color-rule);
 }
 
 .step:focus-visible {
@@ -588,9 +608,9 @@ svg {
   gap: var(--space-2);
   min-height: var(--size-tap);
   padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
-  border: var(--border-strong) solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg2);
+  border: var(--border-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
   font-size: var(--type-small);
   font-weight: var(--weight-semibold);
   cursor: pointer;
@@ -598,11 +618,11 @@ svg {
 }
 
 .check:hover {
-  border-color: var(--color-text);
+  background: var(--color-bg2);
 }
 
 .check:has(input:checked) {
-  background: var(--color-ok-bg);
+  border-color: var(--color-ok);
   color: var(--color-ok);
 }
 
@@ -633,7 +653,7 @@ svg {
   width: 7px;
   height: 13px;
   margin-top: -3px;
-  border: solid var(--color-ok-bg);
+  border: solid var(--color-bg);
   border-width: 0 3px 3px 0;
   transform: rotate(45deg);
   opacity: 0;
@@ -706,9 +726,7 @@ svg {
   align-items: center;
   gap: var(--space-1);
   align-self: center;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-ok-bg);
+  padding: var(--space-1) 0;
   color: var(--color-ok);
   font-size: var(--type-label);
   font-weight: var(--weight-medium);
@@ -744,9 +762,8 @@ svg {
 
 .all-done {
   margin-top: var(--space-5);
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-ok-bg);
+  padding: var(--space-4) 0;
+  border-top: var(--border-hair) solid var(--color-rule);
   color: var(--color-ok);
   font-weight: var(--weight-semibold);
 }
@@ -762,7 +779,7 @@ svg {
 
 @container (max-width: 34rem) {
   .step {
-    padding: var(--space-4);
+    padding: var(--space-4) 0;
   }
   .notes__row {
     grid-template-columns: minmax(0, 1fr);
@@ -910,9 +927,8 @@ svg {
 .sg__tone {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--tone);
+  padding: var(--space-4) 0;
+  border-top: var(--border-hair) solid var(--color-rule);
 }
 
 .sg__tone svg {
@@ -927,11 +943,11 @@ svg {
   gap: var(--space-1);
   min-height: 30px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
+  border: var(--border-hair) solid currentColor;
+  border-radius: var(--radius-pill);
   font-size: var(--type-label);
   font-weight: var(--weight-medium);
   white-space: nowrap;
-  background: var(--color-info-bg);
   color: var(--color-info);
 }
 
@@ -941,7 +957,6 @@ svg {
 }
 
 .badge--checklist {
-  background: var(--color-bg2);
   color: var(--color-text-muted);
 }
 
@@ -1069,19 +1084,11 @@ svg {
 
 /* ---------- Home ---------- */
 
+/* Design v3: "What is happening?" sits on the page, no panel. */
 .home__lead {
   display: grid;
   gap: var(--space-5);
-  margin-top: var(--space-5);
-  padding: var(--space-5) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-bg2);
-}
-
-@media (min-width: 640px) {
-  .home__lead {
-    padding: var(--space-6);
-  }
+  margin-top: var(--space-6);
 }
 
 .home__lead > * {
@@ -1094,10 +1101,6 @@ svg {
   font-size: var(--type-display-xl);
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-tight);
-}
-
-.home__lead .input {
-  background: var(--color-bg);
 }
 
 .home__form {
@@ -1133,7 +1136,7 @@ svg {
 }
 
 .home__tiles {
-  padding-top: var(--space-6);
+  padding-top: var(--space-7);
 }
 
 /* Session 11 (Nielsen #6, recognition rather than recall): from 1024px the incident tiles sit
@@ -1158,15 +1161,21 @@ svg {
     margin-top: var(--space-5);
     padding-top: 0;
   }
+  .home > .home__lead {
+    margin-top: var(--space-6);
+  }
+  .home > .home__tiles--incidents {
+    margin-top: var(--space-6);
+  }
   .home__tiles--incidents .tiles {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
+    gap: 0;
   }
   .home__tiles--incidents .tile {
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: var(--space-3);
     row-gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-3) 0;
   }
   .home__tiles--incidents .tile__icon {
     width: 28px;
@@ -1182,18 +1191,20 @@ svg {
   padding: 0 0 var(--space-4);
 }
 
-/* Tiles: soft tinted cards, an icon each. */
+/* Design v3: tiles are plain rows on the page: a tinted icon, a title, one line, a thin
+   divider. The whole row is the button or link. */
 .tiles {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-3);
+  column-gap: var(--space-6);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
 }
 
 .tiles > li {
   display: grid;
+  border-bottom: var(--border-hair) solid var(--color-rule);
 }
 
 .tile {
@@ -1203,18 +1214,20 @@ svg {
   gap: var(--space-2);
   width: 100%;
   min-height: var(--size-tap-lg);
-  padding: var(--space-5);
-  border: var(--border-strong) solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--tone, var(--color-surface));
+  padding: var(--space-4) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--color-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.tile:hover {
-  border-color: var(--color-text);
+.tile:hover .tile__title {
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-strong);
+  text-underline-offset: 0.2em;
 }
 
 .tile__icon {
@@ -1250,7 +1263,7 @@ svg {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: var(--space-3);
-  padding: var(--space-4);
+  padding: var(--space-3) 0;
 }
 
 .tiles--small .tile__icon {
@@ -1311,9 +1324,7 @@ a.tile {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg2);
+  padding: var(--space-2) 0;
   color: var(--color-text);
   max-width: var(--size-content);
 }
@@ -1338,25 +1349,26 @@ a.tile {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-3);
+  border-top: var(--border-hair) solid var(--color-rule);
 }
 
-/* Session 11: each open incident is a card in its own incident tint (was one warn-coloured box). */
+.openinc__list > li {
+  border-bottom: var(--border-hair) solid var(--color-rule);
+}
+
+/* Design v3: each open incident is a plain row; its incident colour is the icon (was a tinted card). */
 .openinc__link {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  border: var(--border-strong) solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--tone, var(--color-bg2));
+  padding: var(--space-4) 0;
   text-decoration: none;
   min-height: var(--size-tap);
 }
 
-.openinc__link:hover {
-  border-color: var(--color-text);
+.openinc__link:hover .openinc__go {
+  text-decoration-thickness: var(--border-strong);
 }
 
 .openinc__icon {
@@ -1371,25 +1383,34 @@ a.tile {
 }
 
 .openinc__meta {
-  color: var(--color-text);
+  color: var(--color-text-muted);
 }
 
 .openinc__go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-tap);
   margin-left: auto;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  padding: 0 var(--space-4);
+  border: var(--border-hair) solid var(--color-rule-strong);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-semibold);
+}
+
+.openinc__link:hover .openinc__go {
+  background: var(--color-bg2);
 }
 
 /* ---------- Incident log ---------- */
 
+/* Design v3: the log is a section on the page under a line, not a card. */
 .log {
   display: grid;
   gap: var(--space-4);
   margin-top: var(--space-6);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: var(--border-hair) solid var(--color-rule);
+  padding-top: var(--space-6);
+  border-top: var(--border-hair) solid var(--color-rule);
   max-width: 52rem;
 }
 
@@ -1466,9 +1487,9 @@ a.tile {
 .found {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-bg2);
+  padding: var(--space-4) 0;
+  border-top: var(--border-hair) solid var(--color-rule);
+  border-bottom: var(--border-hair) solid var(--color-rule);
 }
 
 .found__head {
@@ -1493,10 +1514,6 @@ a.tile {
 .found__label {
   color: var(--color-text);
   font-weight: var(--weight-semibold);
-}
-
-.found .input {
-  background: var(--color-bg);
 }
 
 @media (max-width: 640px) {
@@ -1533,17 +1550,16 @@ a.tile {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-3);
+  border-top: var(--border-hair) solid var(--color-rule);
 }
 
+/* Design v3: one row per contact, thin line between, no card. */
 .contacts__row {
   display: grid;
   grid-template-columns: 12rem minmax(0, 1fr);
   gap: var(--space-2) var(--space-4);
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: var(--border-hair) solid var(--color-rule);
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-hair) solid var(--color-rule);
 }
 
 .contacts__role {
@@ -1614,11 +1630,10 @@ a.tile {
 .setup__group {
   display: grid;
   gap: var(--space-4);
-  margin: var(--space-4) 0 0;
-  padding: var(--space-5);
+  margin: var(--space-5) 0 0;
+  padding: var(--space-5) 0 0;
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  border-top: var(--border-hair) solid var(--color-rule);
 }
 
 .setup__legend {
@@ -1656,10 +1671,8 @@ a.tile {
   display: grid;
   gap: var(--space-3);
   max-width: var(--size-content);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: var(--border-hair) solid var(--color-rule);
+  padding: var(--space-5) 0 0;
+  border-top: var(--border-hair) solid var(--color-rule);
   justify-items: start;
 }
 
@@ -1751,9 +1764,8 @@ a.tile {
   justify-items: start;
   width: 100%;
   max-width: var(--size-measure);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-bg2);
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  border-left: var(--border-strong) solid var(--color-rule);
 }
 
 .packans__head {
@@ -1792,10 +1804,8 @@ a.tile {
   display: grid;
   gap: var(--space-4);
   margin-top: var(--space-5);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: var(--border-hair) solid var(--color-rule);
+  padding-top: var(--space-5);
+  border-top: var(--border-hair) solid var(--color-rule);
   max-width: 52rem;
 }
 
@@ -1890,38 +1900,36 @@ a.tile {
   padding: 0;
   max-width: var(--size-content);
   display: grid;
-  gap: var(--space-3);
+  border-top: var(--border-hair) solid var(--color-rule);
 }
 
+/* Design v3: one row per item, a thin line between; the state is coloured words, no filled box. */
 .ready__row {
   display: grid;
   grid-template-columns: 6rem 1fr;
   gap: var(--space-4);
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: var(--border-hair) solid var(--color-rule);
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-hair) solid var(--color-rule);
 }
 
 .ready__state {
   justify-self: start;
   align-self: start;
   padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
+  border: var(--border-hair) solid currentColor;
+  border-radius: var(--radius-pill);
   font-size: var(--type-label);
   font-weight: var(--weight-medium);
-  background: var(--color-bg2);
+  color: var(--color-text-muted);
 }
 
 .ready__row--ok .ready__state {
   color: var(--color-ok);
-  background: var(--color-ok-bg);
 }
 
 .ready__row--warn .ready__state,
 .ready__row--todo .ready__state {
   color: var(--color-warn);
-  background: var(--color-warn-bg);
 }
 
 .ready__body {
@@ -2006,14 +2014,6 @@ a.tile {
   overflow-wrap: anywhere;
 }
 
-/* Call buttons under an answer sit on the bg2 answer panel: give them the page colour
-   so they read as buttons (same fix as "Back online" in the log). */
-@media screen {
-  .packans .btn:not(.btn--strong, .btn--quiet) {
-    background: var(--color-bg);
-  }
-}
-
 /* Shown on paper only (Session 10). */
 .printonly {
   display: none;
@@ -2093,12 +2093,13 @@ a.tile {
 }
 
 /* ---- Demo data line (only while #/demo-setup data is loaded) ---- */
+/* Design v3: thin and quiet (was the brown warn fill). */
 .demo-banner {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-3);
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  background: var(--color-warn-bg);
-  color: var(--color-warn);
+  background: var(--color-bg2);
+  color: var(--color-text-muted);
   font-size: var(--type-label);
   font-weight: var(--weight-medium);
 }
@@ -2143,8 +2144,9 @@ a.tile {
   gap: var(--space-3);
   justify-items: start;
   margin-top: var(--space-5);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  border-left: var(--border-accent) solid var(--color-accent);
+  border-radius: var(--radius-sm);
   background: var(--color-avoid-bg);
   max-width: 52rem;
 }
@@ -2191,7 +2193,7 @@ a.tile {
   .tile {
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: var(--space-3);
-    padding: var(--space-4);
+    padding: var(--space-3) 0;
   }
   .tile__icon {
     width: 28px;
@@ -2203,11 +2205,6 @@ a.tile {
   }
 }
 
-/* The back-online card sits inside the log card: no second border. */
-.log .online {
-  border: 0;
-  background: var(--color-bg);
-}
 
 /* Line icons inside text (arrows, external link): never a font glyph, so no extra font subset is needed offline. */
 .inline-icon {
