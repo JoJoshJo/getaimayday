@@ -1,4 +1,4 @@
-# AIMAYDAY · DESIGN SPEC (v2, 2026-11-26; v3 Flat, 2026-11-29)
+# AIMAYDAY · DESIGN SPEC (v2, 2026-11-26; v3 Flat and new palette, 2026-11-29)
 
 > Direction: **Warm and human** (chosen by J, Session 9, from three previews; see `.brain/screens/redesign/`).
 > The user is a stressed small-business office manager, not an IT person. v1 ("editorial emergency manual": all caps, mono labels, ruled lines) was "too IT".
@@ -66,69 +66,86 @@
 
 ## 2. Color
 
-Two themes: **Paper** (light, default) and **Ink** (dark, follows `prefers-color-scheme`; `data-theme="light|dark"` forces it on any subtree).
+> **Session 18 palette (J, 2026-11-29): Powder Blue `#A8C9C8`, Pure White `#FFFFFF`, Racing Orange `#F45B0B`.** Replaces the warm "coffee" neutrals of v2. Cool neutrals only; the Design v3 Flat structure is unchanged.
+
+Two themes: **Paper** (light, default) and **Ink** (dark). The device setting decides unless the theme switch (Session 17) sets `data-theme` on `<html>`.
+
+- **Brand, light theme:**
+  - Powder blue is 1.77:1 on white, too light for text.
+  - So light uses a dark teal from the same family (`#2f6b69`, hue 178°, 6.13:1 on white) for text, icons, focus, the current nav underline, pill borders and the main button.
+  - Powder blue itself appears only as `brandSoft` (the selected EN/FR, with dark text on it, 10.08:1) and in the logo.
+- **Brand, dark theme:** powder blue directly (10.42:1 on `#121416`).
+- **Danger = racing orange, only:**
+  - on "Something's wrong", the Avoid box and the fix-it attack warning (and the Avoid bar on paper)
+  - Text on orange is dark (`#14181b`, 5.40:1); white on orange is 3.31:1 and fails AA.
+  - The orange left the logo (now powder blue) and the /welcome hero buoy (now brand).
+- **Incident icons:** one colour for all five and the fix-its (`brand`); the icons tell them apart.
+- **Success:** green kept (`#2b6b40` light, `#7fcb98` dark); it reads as "done" and passes AA.
+- **"Not yet"** (`warn`): a cool slate instead of the old amber-brown, because orange is reserved for danger.
 
 | Token | Paper | Ink | Use |
 |---|---|---|---|
-| `bg` | `#ffffff` | `#191614` | page, step cards |
-| `bg2` | `#f2eee8` | `#2c2723` | home hero, soft buttons, panels (found on screen, preview, answers) |
-| `surface` | `#faf8f5` | `#221e1b` | cards on the page (log, Get ready rows, contacts, Pack) |
-| `rule` | `#e6e0d7` | `#3e3732` | hairlines |
-| `ruleStrong` | `#2a2420` | `#f6f1eb` | check circle ring |
-| `text` | `#2a2420` | `#f6f1eb` | body, headings |
-| `textMuted` | `#625952` | `#bcb2a7` | meta, hints |
-| `accent` | `#ff4829` | `#ff4829` | "Something's wrong" fill, "Avoid" left bar |
-| `accentText` | `#b52a10` | `#ff7a60` | the "Avoid" label |
-| `onAccent` | `#2a2420` | `#2a2420` | text on the accent |
-| `avoidBg` | `#fdebe5` | `#3a211b` | "Avoid" box |
-| `primary` / `onPrimary` | `#2a2420` / `#ffffff` | `#f6f1eb` / `#191614` | the main button of every other screen (Next step, Confirm, Search) and selected toggles |
-| `ok` / `okBg` | `#2b6b40` / `#e4f0e7` | `#86c798` / `#1e2e23` | done check, "Logged" mark, progress, status chip |
-| `warn` / `warnBg` | `#80520a` / `#fcf1dc` | `#e6b765` / `#352a16` | open incident banner, "To do" pills, retry note, demo line |
-| `info` / `infoBg` | `#2f5d8a` / `#e8eff6` | `#9cc0e6` / `#1d2733` | source badges |
-| `focus` | `#2a2420` | `#f6f1eb` | 3px focus ring |
+| `bg` | `#ffffff` | `#121416` | page (one background, Design v3) |
+| `bg2` | `#eef4f4` | `#1e2326` | hover, demo line, confirm steps |
+| `surface` | `#f6f9f9` | `#181c1e` | styleguide only |
+| `rule` | `#e4ecec` | `#2c3437` | dividers |
+| `ruleStrong` | `#2f6b69` | `#a8c9c8` | outlined pill borders, check ring (= brand) |
+| `text` | `#14181b` | `#f2f4f4` | body, headings |
+| `textMuted` | `#5b6b6b` | `#a3b1b1` | meta, hints |
+| `brand` | `#2f6b69` | `#a8c9c8` | links, all incident + card icons, focus ring, current nav underline (= primary) |
+| `brandSoft` | `#a8c9c8` | `#a8c9c8` | selected EN/FR only, with dark text on it |
+| `onBrandSoft` | `#14181b` | `#14181b` | text on brandSoft |
+| `accent` | `#f45b0b` | `#f45b0b` | **danger only**: Something's wrong, Avoid / attack left bar |
+| `accentText` | `#a33a00` | `#ff9a63` | the "Avoid" label |
+| `onAccent` | `#14181b` | `#14181b` | text on orange (white fails: 3.31) |
+| `avoidBg` | `#feede3` | `#36190b` | Avoid box, attack warning |
+| `primary` | `#2f6b69` | `#a8c9c8` | main filled button (Next step, Confirm, Search) |
+| `onPrimary` | `#ffffff` | `#121416` | text on primary |
+| `ok` | `#2b6b40` | `#7fcb98` | done check, Logged, progress, "Ready to work offline" |
+| `okBg` | `#e6f2ea` | `#16261c` | contrast pair only |
+| `warn` | `#40566b` | `#a9bed3` | not-yet states: "Getting ready…", To do (cool slate, was amber-brown) |
+| `warnBg` | `#ecf1f5` | `#1b232c` | Pack retry note |
+| `info` | `#2f6b69` | `#a8c9c8` | source badges, New version (= brand) |
+| `infoBg` | `#e8f2f1` | `#18292a` | New version banner |
+| `focus` | `#2f6b69` | `#a8c9c8` | 3px focus ring (= brand) |
 
-### Incident tints (`tokens.tint`, CSS `--tint-<id>` and `--tint-<id>-ink`)
-
-Each incident has its own calm colour, used for its tile, the whole plan panel, and its icon. Set with `data-tone="<incident>"` (or `fixit`).
-
-| Tone | Paper bg / icon | Ink bg / icon | Worst text ratio (paper / ink) |
-|---|---|---|---|
-| ransomware | `#e8ebf5` / `#34497a` (navy) | `#20263a` / `#aebde6` | 5.74 / 7.19 |
-| bec | `#f8f3d6` / `#6b5a08` (gold) | `#302c14` / `#dccb73` | 6.08 / 6.73 |
-| phishing | `#e1f1f7` / `#1c6079` (cyan blue) | `#162d36` / `#8ed0e6` | 5.90 / 6.88 |
-| lost-device | `#e7f2e8` / `#2b6b40` | `#1d2e21` / `#8fd0a0` | 5.57 / 6.87 |
-| outage | `#efede8` / `#5a534c` | `#2b2825` / `#cfc6bb` | 5.85 / 7.02 |
-| fixit | `#eaf2f1` / `#2c6660` | `#1a2e2c` / `#8fcfc6` | 5.81 / 6.84 |
-
-"Worst" = the lowest of text, muted text and icon ink on that tint. All ≥ 4.5:1, tested.
-
-**No red or orange tint (Session 10).** Red-orange means danger here ("Something's wrong", "Avoid"). v2 first gave ransomware a coral tint that was the same colour as the "Avoid" box (ΔE 0.5) and bec an amber close to orange; they are now navy and gold, and phishing moved to cyan blue to stay apart from navy. Distance from the "Avoid" background (CIE76 ΔE, paper / ink): ransomware 11.2 / 24.1, bec 12.6 / 15.4, phishing 13.5 / 24.7, lost device 10.6 / 21.9, outage 5.9 / 12.5 (a near-neutral grey, saturation under 20%), fix-its 9.7 / 22.5. `tests/design.test.ts` fails on any tint with colour (saturation > 20%) in hue 330–45°.
-
-### Accent rules (strict)
-`#ff4829` appears only on: (1) the **"Something's wrong"** button, (2) the left bar of **"Avoid"** boxes (and the clean-device warning on Home, which is the same component), with `accentText` for the "Avoid" label. The current step is a white card, not the accent. Done = green, not the accent.
-
-### Contrast (WCAG 2.2 AA), computed in `tests/design.test.ts`
+### Contrast (WCAG 2.2 AA), every pair asserted in `tests/design.test.ts`
 
 | Pair | Paper | Ink | Min |
 |---|---|---|---|
-| text on bg | 15.31 | 16.04 | 4.5 |
-| text on bg2 | 13.25 | 13.15 | 4.5 |
-| text on surface | 14.44 | 14.73 | 4.5 |
-| text on avoidBg | 13.26 | 13.23 | 4.5 |
-| textMuted on bg | 6.84 | 8.63 | 4.5 |
-| textMuted on bg2 | 5.92 | 7.08 | 4.5 |
-| textMuted on surface | 6.45 | 7.93 | 4.5 |
-| accentText on bg | 6.36 | 7.04 | 4.5 |
-| accentText on avoidBg | 5.51 | 5.81 | 4.5 |
-| accent on bg (marks only) | 3.38 | 5.33 | 3 |
-| onAccent on accent | 4.53 | 4.53 | 4.5 |
-| onPrimary on primary | 15.31 | 16.04 | 4.5 |
-| ok on bg / okBg | 6.40 / 5.46 | 9.12 / 7.23 | 4.5 |
-| warn on bg / warnBg | 6.71 / 5.99 | 9.71 / 7.58 | 4.5 |
-| info on infoBg | 5.93 | 7.98 | 4.5 |
-| ruleStrong, focus on bg | 15.31 | 16.04 | 3 |
+| text on bg | 17.85 | 16.72 | 4.5 |
+| text on bg2 | 16.05 | 14.37 | 4.5 |
+| text on surface | 16.86 | 15.54 | 4.5 |
+| text on avoidBg | 15.67 | 14.62 | 4.5 |
+| textMuted on bg | 5.58 | 8.34 | 4.5 |
+| textMuted on bg2 | 5.02 | 7.16 | 4.5 |
+| textMuted on surface | 5.28 | 7.75 | 4.5 |
+| accentText on bg | 6.64 | 8.84 | 4.5 |
+| accentText on avoidBg | 5.83 | 7.73 | 4.5 |
+| accent on bg | 3.31 | 5.58 | 3 |
+| onAccent on accent | 5.40 | 5.40 | 4.5 |
+| onPrimary on primary | 6.13 | 10.42 | 4.5 |
+| ok on bg | 6.40 | 9.58 | 4.5 |
+| ok on okBg | 5.57 | 8.21 | 4.5 |
+| warn on bg | 7.60 | 9.67 | 4.5 |
+| warn on warnBg | 6.69 | 8.31 | 4.5 |
+| info on infoBg | 5.37 | 8.53 | 4.5 |
+| info on bg | 6.13 | 10.42 | 4.5 |
+| ruleStrong on bg | 6.13 | 10.42 | 3 |
+| brand on bg | 6.13 | 10.42 | 4.5 |
+| brand on bg2 | 5.51 | 8.96 | 4.5 |
+| brand on surface | 5.79 | 9.69 | 4.5 |
+| onBrandSoft on brandSoft | 10.08 | 10.08 | 4.5 |
+| warn on bg2 | 6.84 | 8.31 | 4.5 |
+| text on infoBg | 15.65 | 13.69 | 4.5 |
+| focus on bg | 6.13 | 10.42 | 3 |
 
----
+**Also tested:**
+- no colour outside the danger tokens has a warm hue (0–60° with saturation > 5%)
+- the neutrals are grey or blue-green (150–230°)
+- orange appears only in the allow-listed danger rules
+- every incident icon equals `brand`
+- the Avoid fill stays apart from the page (ΔE ≥ 5)
 
 ## 3. Typography
 

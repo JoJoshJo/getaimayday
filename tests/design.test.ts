@@ -152,7 +152,8 @@ const FILLS: Record<string, RegExp> = {
   transparent: /./,
   none: /./,
   currentColor: /^\.chip__dot$/,
-  'var(--color-primary)': /btn|toggle button\[aria-pressed|w-skip|w-lang a\[aria-current/, // filled main buttons, selected toggle
+  'var(--color-primary)': /btn|w-skip/, // filled main buttons
+  'var(--color-brand-soft)': /toggle button\[aria-pressed|w-lang a\[aria-current/, // Session 18: selected EN/FR (powder blue)
   'var(--color-accent)': /^\.btn-mayday$|^\.w-help$/, // "Something's wrong", nothing else
   'var(--color-avoid-bg)': /^\.donot$|^\.fixit__attack$/, // Avoid and the attack warning
   'var(--color-bg2)': /:hover|^\.log__confirm$|^\.preview$|^\.demo-banner$|^\.thumb--empty$|^\.lab__pre$/, // hover, confirm steps, the demo line
@@ -228,5 +229,73 @@ describe('Session 11: progress reads "0 of 16 done", the current step is never f
   it('buttons never underline on hover (text links do)', () => {
     expect(rule('.btn--strong:hover:not(:disabled)')).not.toMatch(/underline/)
     expect(rule('.btn:hover:not(:disabled)')).not.toMatch(/underline/)
+  })
+})
+
+// ---- Session 18: palette powder blue / white / racing orange ----
+const hsl = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2
+  if (d === 0) return { h: 0, s: 0, l }
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return { h: (h * 60 + 360) % 360, s: d / (1 - Math.abs(2 * l - 1)), l }
+}
+const DANGER = ['accent', 'accentText', 'avoidBg'] as const
+
+describe('Session 18: powder blue, white, racing orange', () => {
+  it("J's three colours are in the palette", () => {
+    for (const theme of ['paper', 'ink'] as const) {
+      expect(tokens.color[theme].accent.toLowerCase()).toBe('#f45b0b')
+      expect(tokens.color[theme].brandSoft.toLowerCase()).toBe('#a8c9c8')
+    }
+    expect(tokens.color.paper.bg).toBe('#ffffff')
+    expect(tokens.color.ink.brand.toLowerCase()).toBe('#a8c9c8') // powder blue directly on dark
+  })
+  it('powder blue is never text on white (1.77:1): light uses its dark teal, ≥ 4.5:1', () => {
+    expect(contrast(tokens.color.paper.brandSoft, '#ffffff')).toBeLessThan(3)
+    expect(contrast(tokens.color.paper.brand, tokens.color.paper.bg)).toBeGreaterThanOrEqual(4.5)
+    expect(hsl(tokens.color.paper.brand).h).toBeGreaterThan(170) // same family as #A8C9C8 (hue 178)
+    expect(hsl(tokens.color.paper.brand).h).toBeLessThan(186)
+  })
+  it('white on orange fails AA, so text on orange is dark', () => {
+    expect(contrast('#ffffff', tokens.color.paper.accent)).toBeLessThan(4.5)
+    for (const theme of ['paper', 'ink'] as const) expect(contrast(tokens.color[theme].onAccent, tokens.color[theme].accent)).toBeGreaterThanOrEqual(4.5)
+  })
+  for (const theme of ['paper', 'ink'] as const)
+    it(`${theme}: no warm or brown colour left outside the danger tokens (hue 0–60° with colour)`, () => {
+      const bad = Object.entries(tokens.color[theme]).filter(([k, v]) => {
+        if ((DANGER as readonly string[]).includes(k)) return false
+        const { h, s } = hsl(v)
+        return s > 0.05 && h <= 60
+      })
+      expect(bad).toEqual([])
+    })
+  for (const theme of ['paper', 'ink'] as const)
+    it(`${theme}: neutrals are cool (grey, or blue-green hue 150–230°)`, () => {
+      for (const k of ['bg', 'bg2', 'surface', 'rule', 'text', 'textMuted'] as const) {
+        const { h, s } = hsl(tokens.color[theme][k])
+        if (s > 0.05) {
+          expect(h, k).toBeGreaterThanOrEqual(150)
+          expect(h, k).toBeLessThanOrEqual(230)
+        }
+      }
+    })
+  it('orange is only on the danger elements ("Something\'s wrong", Avoid, the attack warning)', () => {
+    const ALLOWED = /^(\.btn-mayday(:hover)?|\.donot|\.donot__label|\.printplans__donot|\.fixit__attack|\.w-help(:hover)?)$/
+    const bad = allRules.filter((r) => /var\(--color-(accent|accent-text|avoid-bg|on-accent)\)/.test(r.body) && !ALLOWED.test(r.sel)).map((r) => r.sel)
+    expect(bad).toEqual([])
+    expect(readFileSync(join(__dirname, '..', 'public', 'logo.svg'), 'utf8').toLowerCase()).not.toContain('#f45b0b')
+  })
+  it('one colour for all incident icons: the brand (teal in light, powder blue in dark)', () => {
+    for (const theme of ['paper', 'ink'] as const)
+      for (const t of Object.values(tokens.tint[theme])) expect(t.ink).toBe(tokens.color[theme].brand)
+  })
+  it('plain links, focus, the current page and pill borders use the brand', () => {
+    expect(rule('a:not([class])')).toMatch(/color: var\(--color-brand\)/)
+    expect(rule(".topbar__nav a[aria-current='page']")).toMatch(/text-decoration-color: var\(--color-brand\)/)
+    for (const theme of ['paper', 'ink'] as const) {
+      expect(tokens.color[theme].focus).toBe(tokens.color[theme].brand)
+      expect(tokens.color[theme].ruleStrong).toBe(tokens.color[theme].brand)
+    }
   })
 })

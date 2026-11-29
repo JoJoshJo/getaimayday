@@ -34,5 +34,12 @@ export const CONTRAST_PAIRS = [
   { fg: 'info', bg: 'infoBg', min: 4.5 },
   { fg: 'info', bg: 'bg', min: 4.5 }, // Session 16: source badges and /welcome icons on the page
   { fg: 'ruleStrong', bg: 'bg', min: 3 },
+  // Session 18: the brand colour as text and icons, and dark text on the powder-blue selected state.
+  { fg: 'brand', bg: 'bg', min: 4.5 },
+  { fg: 'brand', bg: 'bg2', min: 4.5 },
+  { fg: 'brand', bg: 'surface', min: 4.5 },
+  { fg: 'onBrandSoft', bg: 'brandSoft', min: 4.5 },
+  { fg: 'warn', bg: 'bg2', min: 4.5 },
+  { fg: 'text', bg: 'infoBg', min: 4.5 },
   { fg: 'focus', bg: 'bg', min: 3 },
 ] as const

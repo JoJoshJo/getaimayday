@@ -14,6 +14,16 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 18) New palette: powder blue, white, racing orange. Not pushed yet. LAST design change before filming.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Test in a new Incognito window, desktop:**
+     - https://getaimayday.web.app (Home, a plan, Back online) and https://getaimayday.web.app/welcome/
+     - Use the round theme button to check **Light** and **Dark**.
+  4) **On the phone:**
+     - Same pages, both themes (More → Theme).
+     - If an old version shows, tap "Reload" on "New version ready", or close every AIMayday tab once.
+     - The home-screen icon only picks up the new logo colours after reinstalling the app, if it was installed.
 - [ ] (Session 17) Light / dark switch. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1608,4 +1618,74 @@ J: "All those little colored boxes all over the website (navy, gold, blue, green
 - Home forced light at 320
 
 **Left as is:** /welcome applies the saved choice but has no switch of its own. It is a separate page with its own copy file, and the brief asked for the switch in the app top bar.
+
+
+## 2026-11-29 — Session 18: new palette (powder blue #A8C9C8, white #FFFFFF, racing orange #F45B0B) (Claude Code)
+
+J dislikes the warm "coffee brown" neutrals.
+
+**Scope:**
+- Changed: colour tokens, the CSS that uses them, `public/logo.svg` (the app icons are generated from it), tests and DESIGN.md.
+- Not changed: wording, routes, AI or data. The Design v3 Flat structure is unchanged.
+- Committed, not pushed or deployed.
+
+**Steps**
+1. `pwd && git remote -v` (JoJoshJo/getaimayday).
+2. **Mapped every colour use** (script over styles.css + welcome.css):
+   - The orange (`accent`) was only on `.btn-mayday`, `.donot`, `.printplans__donot`, `.fixit__attack` and `.w-help`, plus the /welcome hero buoy (`accentText`) and the logo bar.
+   - warn = chip "Getting ready" + To do; info = badges + update banner; primary = main buttons + selected EN/FR; focus = rings.
+   - The app icons and favicon come from `public/logo.svg` (warm black #171412, old red #ff4829, cream #fbf9f5).
+3. **Picked values and computed every pair** (WCAG formula) before editing. Final values and ratios are in `.brain/DESIGN.md` §2 (generated from tokens.ts and contrast.ts).
+   - **Light:**
+     - bg `#ffffff`; text `#14181b` (17.85:1)
+     - textMuted `#5b6b6b` (5.58 on white, 5.02 on bg2); bg2 `#eef4f4`; rule `#e4ecec`
+     - **brand teal `#2f6b69`** (6.13:1, hue 178°, same family as powder blue #A8C9C8 at hue 178°, which is only 1.77:1 on white)
+     - brandSoft = powder `#a8c9c8` with `#14181b` text on it (10.08:1)
+     - accent `#f45b0b` (3.31:1 as a mark); onAccent `#14181b` (5.40; white on orange is 3.31 and fails)
+     - accentText `#a33a00` (6.64 on white, 5.83 on avoidBg `#feede3`)
+     - ok `#2b6b40` (6.40); warn slate `#40566b` (7.60); info = brand; infoBg `#e8f2f1`
+   - **Dark:**
+     - bg `#121416`; text `#f2f4f4` (16.72); textMuted `#a3b1b1` (8.34)
+     - **brand = powder `#a8c9c8`** (10.42)
+     - accentText `#ff9a63` (8.84; 7.73 on avoidBg `#36190b`); ok `#7fcb98`; warn `#a9bed3`
+4. **tokens.ts:**
+   - New paper/ink palettes.
+   - New tokens `brand`, `brandSoft`, `onBrandSoft`. `ruleStrong`, `primary`, `info` and `focus` = brand.
+   - Incident tints: one brand colour for all five + fix-its (`tone()` helper). The tint fills are a quiet bg2, still unused as fills.
+5. **styles.css:**
+   - `a:not([class])` (plain text links) in brand; nav, More menu and wordmark text stay text colour, the wordmark icon in brand.
+   - The current nav underline in brand (teal, not powder: as a state indicator it needs 3:1, and powder is 1.77 on white).
+   - Selected EN/FR = brandSoft + dark text; the theme switch icon in brand; `.btn--quiet` and Source links in brand.
+6. **welcome.css:**
+   - Plain links in brand, nav text colour, logo icon brand.
+   - Selected EN/FR = brandSoft; `.w-link` (hero link + card pills) in brand; card icons in brand.
+   - **Hero buoy moved off orange to brand** (orange is danger only).
+7. **logo.svg:** `#14181b` square, **powder blue** bar (was red), white M. The PWA icons and favicon regenerate at build.
+8. **Tests:**
+   - `contrast.ts` +6 pairs: brand on bg/bg2/surface, onBrandSoft on brandSoft, warn on bg2, text on infoBg. All pairs are asserted in both themes.
+   - `design.test.ts`: the Flat fill allow-list gains brandSoft (selected EN/FR); primary is now only buttons.
+   - New "Session 18" block:
+     - J's three hex values present
+     - powder blue < 3:1 on white and the teal ≥ 4.5:1 in the same hue family
+     - white on orange fails, dark text passes
+     - **no warm/brown colour outside the danger tokens** (hue 0–60° with saturation > 5%), both themes
+     - neutrals are grey or blue-green (150–230°)
+     - **orange only in the danger rules** (allow-list), and not in the logo
+     - every incident icon = brand
+     - plain links, nav underline, focus and pill borders = brand
+   - `theme.test.ts`: the colour fingerprint is deliberately updated.
+   - Gotcha: my CSS comment "Session 18: orange is for danger only" tripped the named-colour test (": orange"); I reworded it.
+9. **Visuals:**
+   - Re-took the 4 /welcome app screenshots (welshots.mjs) in the new colours.
+   - `.brain/screens/session18/` (shots16.mjs, tag s18): Home, plan, Back online, /welcome × light/dark × desktop/phone, 16 files.
+   - Scratch scripts updated for the new colours: theme17 dark bg `rgb(18, 20, 22)`, welcome15 orange `rgb(244, 91, 11)`.
+
+**Checks**
+- vitest 590 (was 568), tsc, oxlint clean; build with the secret guard + lab check.
+- s4 62/0, demo 5/0, fallback pass, pwa offline reload OK, csp 0 violations, issues 0, welcome15 0 fail, theme17 34/0, `npm run check:hosting` all pass.
+- Lighthouse, Home + ransomware plan + /welcome × EN/FR × desktop/mobile (12 runs): accessibility, best practices and SEO 100 on all. Performance 94–100.
+
+**Report to J:**
+- Success uses **green** (kept, AA in both themes).
+- "Getting ready" and "To do" are a cool **slate**, not the accent: orange is danger only, and teal is already the brand.
 \n

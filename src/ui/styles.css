@@ -56,6 +56,12 @@ a:hover {
   text-decoration-thickness: var(--border-strong);
 }
 
+/* Session 18: plain text links take the brand colour (teal / powder blue). Links that are
+   buttons, tiles or rows have a class and keep their own colour; the nav stays text colour. */
+a:not([class]) {
+  color: var(--color-brand);
+}
+
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
@@ -173,6 +179,16 @@ svg {
 }
 
 .topbar__nav a,
+.navmore__menu a,
+.navmore summary {
+  color: var(--color-text);
+}
+
+.topbar__home svg {
+  color: var(--color-brand);
+}
+
+.topbar__nav a,
 .navmore summary {
   display: inline-flex;
   align-items: center;
@@ -192,9 +208,10 @@ svg {
   text-underline-offset: 0.35em;
 }
 
-/* Design v3: the current page is underlined, not a grey box. */
+/* Design v3: the current page is underlined, not a grey box (Session 18: in the brand colour). */
 .topbar__nav a[aria-current='page'] {
   text-decoration: underline;
+  text-decoration-color: var(--color-brand);
   text-decoration-thickness: var(--border-strong);
   text-underline-offset: 0.35em;
 }
@@ -286,7 +303,7 @@ svg {
   height: var(--size-tap);
   border: var(--border-hair) solid var(--color-rule);
   border-radius: var(--radius-pill);
-  color: var(--color-text);
+  color: var(--color-brand);
   cursor: pointer;
 }
 
@@ -456,8 +473,8 @@ a.chip:hover {
 }
 
 .toggle button[aria-pressed='true'] {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-brand-soft);
+  color: var(--color-on-brand-soft);
 }
 
 .toggle button:focus-visible {
@@ -613,6 +630,7 @@ a.chip:hover {
   padding-inline: var(--space-2);
   border-color: transparent;
   background: transparent;
+  color: var(--color-brand);
   text-decoration: underline;
   text-underline-offset: 0.25em;
   font-weight: var(--weight-medium);
@@ -838,7 +856,7 @@ a.chip:hover {
 }
 
 .notes__src {
-  color: var(--color-text);
+  color: var(--color-brand);
   display: inline-block;
   padding: var(--space-1) 0;
 }

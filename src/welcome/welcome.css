@@ -51,6 +51,19 @@ a:hover {
   text-decoration-thickness: var(--border-strong);
 }
 
+/* Session 18: plain text links (footer) in the brand colour; the header nav stays text colour. */
+a:not([class]) {
+  color: var(--color-brand);
+}
+
+.w-nav a {
+  color: var(--color-text);
+}
+
+.w-logo svg {
+  color: var(--color-brand);
+}
+
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
@@ -174,8 +187,8 @@ a:hover {
 }
 
 .w-lang a[aria-current='page'] {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-brand-soft);
+  color: var(--color-on-brand-soft);
 }
 
 /* ---- Hero ---- */
@@ -195,7 +208,7 @@ a:hover {
 }
 
 .w-hero__buoy {
-  color: var(--color-accent-text);
+  color: var(--color-brand); /* Session 18: the danger colour stays on danger elements */
 }
 
 .w-hero h1 {
@@ -247,6 +260,7 @@ a:hover {
   align-items: center;
   gap: var(--space-1);
   min-height: var(--size-tap);
+  color: var(--color-brand);
   font-weight: var(--weight-semibold);
 }
 
@@ -303,7 +317,7 @@ a:hover {
 }
 
 .w-card__icon {
-  color: var(--color-info);
+  color: var(--color-brand);
 }
 
 /* Links in cards: outlined pill, verb + object ("Prepare your business"). */

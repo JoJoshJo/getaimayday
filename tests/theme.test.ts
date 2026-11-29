@@ -140,10 +140,11 @@ describe('tokens: data-theme forces a theme, Match device follows prefers-color-
     expect(block('[data-theme="dark"]')).toContain('color-scheme: dark')
     expect(block('\n[data-theme="light"]')).toContain(`--color-bg: ${tokens.color.paper.bg};`)
   })
-  // "Keep every existing color token value exactly the same": a fingerprint of every colour
-  // and tint in both themes, taken before Session 17. Changing a colour must be a deliberate edit here.
-  it('no colour token value changed', () =>
-    expect(createHash('sha256').update(JSON.stringify({ c: tokens.color, t: tokens.tint })).digest('hex')).toBe('132ed14abe24b2aa614a18c698816d58d8f5cd18a7ce17ca28214f0eac033897'))
+  // A fingerprint of every colour and tint in both themes. Changing a colour must be a deliberate
+  // edit here. Session 17: taken before the switch (no value changed). Session 18: new palette
+  // (powder blue / white / racing orange), deliberately updated.
+  it('no colour token value changed by accident', () =>
+    expect(createHash('sha256').update(JSON.stringify({ c: tokens.color, t: tokens.tint })).digest('hex')).toBe('dde51b2f7d7d4f8aa93af5f61a38ccea4626c556ad7465aceb0696c09dbaa9a7'))
 })
 
 describe('the control', () => {
