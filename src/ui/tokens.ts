@@ -30,6 +30,11 @@ const paper = {
   onBrandSoft: '#14181b',
   logoBeam: POWDER, // Session 18b: the lighthouse beams (non-text)
   noteBg: '#ffffff', // Session 19: the pinned "How it works" note cards (white in light)
+  // Session 20: /welcome breathing bloom petals, outer edge → middle (multiply on white:
+  // the bright stop first, the deepest colour inside each petal).
+  bloom1: '#ffffff',
+  bloom2: POWDER,
+  bloom3: '#2f6b69',
   accent: ORANGE, // danger only: "Something's wrong", Avoid and attack warnings
   accentText: '#a33a00', // same hue, darker: the "Avoid" label
   onAccent: '#14181b', // white on orange is 3.31:1, so dark text
@@ -59,6 +64,10 @@ const ink: typeof paper = {
   onBrandSoft: '#14181b',
   logoBeam: '#e3efee', // lighter than the powder-blue tower so the beams stay apart from it
   noteBg: '#181c1e', // = surface: the note cards sit just above the page in dark
+  // Session 20: deep teal → powder blue, lighten on the dark page.
+  bloom1: '#0f1a1a',
+  bloom2: '#2f6b69',
+  bloom3: POWDER,
   accent: ORANGE,
   accentText: '#ff9a63',
   onAccent: '#14181b',

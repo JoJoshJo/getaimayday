@@ -202,21 +202,10 @@ a:not([class]) {
 /* ---- Hero ---- */
 .w-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); /* Session 20: text left, bloom right */
   align-items: center;
   gap: var(--space-7);
   padding: var(--space-9) 0 var(--space-8);
-}
-
-.w-hero__art {
-  width: 100%;
-  max-width: 22rem;
-  justify-self: center;
-  color: var(--color-text);
-}
-
-.w-hero__light {
-  color: var(--color-brand); /* Session 18b: a line lighthouse (was a life buoy); never the danger colour */
 }
 
 .w-hero h1 {
@@ -480,11 +469,6 @@ a:not([class]) {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
     padding: var(--space-7) 0 var(--space-6);
-  }
-  .w-hero__art {
-    max-width: 12rem;
-    justify-self: start;
-    order: -1;
   }
   .w-header__end {
     margin-left: 0;

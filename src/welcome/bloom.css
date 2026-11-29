@@ -1,0 +1,115 @@
+/*
+ * Session 20: the breathing bloom in the /welcome hero (src/welcome/BreathBloom.tsx).
+ * The one place a gradient is allowed (DESIGN.md §0, tested): radial gradients in the palette,
+ * on the petals and a faint halo. Never behind text, never orange.
+ */
+:root,
+[data-theme='light'] {
+  --bloom-blend: multiply;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bloom-blend: lighten;
+  }
+}
+[data-theme='dark'] {
+  --bloom-blend: lighten;
+}
+
+.bloom {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 26rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  touch-action: auto;
+}
+
+@media (hover: hover) {
+  .bloom {
+    cursor: crosshair;
+  }
+}
+
+.bloom__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bloom__stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bloom__glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--bloom-size, 100px) * 6);
+  height: calc(var(--bloom-size, 100px) * 6);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-brand-soft), transparent 62%);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+}
+
+.bloom__petal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--bloom-size, 100px);
+  height: var(--bloom-size, 100px);
+  margin: calc(var(--bloom-size, 100px) * -0.5) 0 0 calc(var(--bloom-size, 100px) * -0.5);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 0%, var(--color-bloom1), var(--color-bloom2), var(--color-bloom3));
+  mix-blend-mode: var(--bloom-blend);
+  transform-origin: center;
+  /* No will-change: a promoted layer is rasterised once and then magnified, which frays the edge. */
+}
+
+.bloom__guide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* The breathing word sits on a small patch of the page colour so it reads over any petal. */
+.bloom__word {
+  grid-area: 1 / 1;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--type-body);
+  font-weight: var(--weight-medium);
+  user-select: none;
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+
+.bloom__word--on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom__word {
+    display: none;
+  }
+}
+
+/* Phones: smaller, below the text. */
+@media (max-width: 760px) {
+  .bloom {
+    height: 15rem;
+  }
+}

@@ -22,6 +22,7 @@
    - the demo data line (now thin and quiet: `bg2` + muted text, was the brown warn fill)
    - Also: the More menu and the contacts sheet (popovers need an edge).
    - Session 19: the three pinned **How it works** note cards (`.how__card`, `src/ui/howitworks.css`) on Home and /welcome: `noteBg` fill (white; `surface` in dark), 1px `rule` border, 16px radius, no shadow. The **only** place a tilt (±2deg) and a dashed line (the connector path) are allowed (tested).
+   - Session 20: the **/welcome breathing bloom** (`src/welcome/bloom.css`) is the **only** place a gradient is allowed: radial gradients on the six petals (`bloom1` → `bloom2` → `bloom3`) and a faint powder-blue halo. Its breathing word sits on a small page-colour patch (`bg`) so it reads over any petal. Never in the app, never behind text (tested).
    - Everything else has no fill and no border box: whitespace, and a single 1px `rule` line where a list needs separation.
 4. **Buttons:**
    - The main action is a filled dark pill (`.btn--strong`).
@@ -249,6 +250,13 @@ Body never below 16px. Line length capped at ~66ch.
 - **Hover** (only with `hover: hover`) and **focus-visible**: scale 1.05, 0deg, in front (z-index 2), `brand` border, 200ms ease-out (`motion.hover`). No shadow.
 - **Phones (≤ 640px):** one column, no tilt, path hidden, a short vertical dashed line between cards.
 - **prefers-reduced-motion: reduce:** no tilt, no scaling; only the border turns `brand` on hover and focus.
+
+**Breathing bloom (Session 20, /welcome hero only)**: the 21st.dev "Breath Bloom" ported to `src/welcome/BreathBloom.tsx` + `bloom.css` + `bloomMath.ts` (no Tailwind, no packages). Six petals breathe in, hold, out (4 s each way, cubic-bezier(.8,0,.2,1)).
+- **Light:** white → `#a8c9c8` → `#2f6b69`, `multiply`. **Dark:** `#0f1a1a` → `#2f6b69` → `#a8c9c8`, `lighten`. Halo opacity 0.15 (source 0.35).
+- **Layout:** text left, bloom right (26rem tall); on phones below the text, 15rem (240 px). Never behind text. Not on the app Home: the crisis screens stay still.
+- **Words:** "Breathe in / Hold / Breathe out" (FR "Inspirez / Retenez / Expirez") in the centre, Google Sans Flex, sentence case, on a small `bg` patch. They are `aria-hidden`: a live region announcing every two seconds forever is too chatty. The bloom is a focusable region named "Breathing animation", with a screen-reader-only line about the keys.
+- **Pointer** (mouse/pen only, gentler ranges than the source): x spreads, y sizes; a click pins. **Keys:** arrows shape, Enter pins, Escape releases. No visible instructions. Touch just scrolls the page.
+- **Reduced motion:** one still full flower, no loop, no words. The loop stops off-screen and in a hidden tab.
 
 ## 7. Copy voice
 

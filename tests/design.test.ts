@@ -45,7 +45,8 @@ describe('colors live only in tokens.ts', () => {
 })
 
 describe('banned visual effects', () => {
-  it('no gradients', () => expect(scan(/gradient\(/i)).toEqual([]))
+  // Session 20: the /welcome breathing bloom is the one exception (tested below).
+  it('no gradients', () => expect(scan(/gradient\(/i, code.filter((f) => f.file !== 'welcome/bloom.css'))).toEqual([]))
   it('no blur / glassmorphism', () => expect(scan(/backdrop-filter|blur\(/i)).toEqual([]))
   it('no shadows or glows', () => expect(scan(/(box|text)-shadow|drop-shadow/i)).toEqual([]))
   it('no banned fonts', () => expect(scan(/\b(Inter|Roboto|Poppins|Space Grotesk|system-ui|-apple-system|Segoe UI)\b/)).toEqual([]))
@@ -144,7 +145,8 @@ function rules(text: string) {
 }
 // Session 18b/19: the shared logo and How it works styles are checked by the same rules.
 const howCss = readFileSync(join(SRC, 'ui', 'howitworks.css'), 'utf8')
-const allRules = [...rules(css), ...rules(welcomeCss), ...rules(readFileSync(join(SRC, 'ui', 'logo.css'), 'utf8')), ...rules(howCss)]
+const bloomCss = readFileSync(join(SRC, 'welcome', 'bloom.css'), 'utf8')
+const allRules = [...rules(css), ...rules(welcomeCss), ...rules(readFileSync(join(SRC, 'ui', 'logo.css'), 'utf8')), ...rules(howCss), ...rules(bloomCss)]
 /**
  * The only places a filled background is allowed (Design v3 rule 3). Anything not listed
  * (a tinted card, a grey section panel, a coloured status box) fails.
@@ -165,6 +167,9 @@ const FILLS: Record<string, RegExp> = {
   'var(--color-rule)': /^\.progress__seg$/,
   'var(--color-text)': /^\.sg__bar$|^\.sheet::backdrop$/,
   'var(--color-note-bg)': /^\.how__card$/, // Session 19: the pinned How it works note cards, the one allowed box
+  // Session 20: the /welcome bloom art (petals and a faint halo), the one allowed gradient.
+  'radial-gradient(circle at 50% 0%, var(--color-bloom1), var(--color-bloom2), var(--color-bloom3))': /^\.bloom__petal$/,
+  'radial-gradient(circle, var(--color-brand-soft), transparent 62%)': /^\.bloom__glow$/,
 }
 
 describe('Session 16 (Design v3: Flat): one plain background, tints only on icons', () => {
@@ -375,6 +380,76 @@ describe('Session 19: How it works note cards (the one allowed box, tilt and das
     expect(messages.en['how.online.text']).toBe('Get your report and messages for your bank, insurer, staff and customers.')
     expect(messages.fr['how.ready.title']).toBe(messages.fr['nav.ready'])
     expect(messages.fr['how.online.title']).toBe(messages.fr['online.title'])
+  })
+})
+
+// ---- Session 20: the /welcome breathing bloom ----
+describe('Session 20: breathing bloom, /welcome hero only', () => {
+  const bloomRules = rules(bloomCss)
+  const find = (sel: string) => bloomRules.filter((r) => r.sel === sel).map((r) => r.body).join('\n')
+  const welcome = readFileSync(join(SRC, 'welcome', 'Welcome.tsx'), 'utf8')
+  const comp = readFileSync(join(SRC, 'welcome', 'BreathBloom.tsx'), 'utf8')
+  it('the gradient exception is only the petals and the halo, in palette tokens', () => {
+    expect(bloomRules.filter((r) => /gradient\(/.test(r.body)).map((r) => r.sel)).toEqual(['.bloom__glow', '.bloom__petal'])
+    expect(allRules.filter((r) => !/^\.bloom/.test(r.sel) && /gradient\(/.test(r.body))).toEqual([])
+    expect(bloomCss.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/accent|oklch|#|rgb/)
+  })
+  it('light: white → powder blue → teal, multiply; dark: deep teal → teal → powder blue, lighten', () => {
+    expect([tokens.color.paper.bloom1, tokens.color.paper.bloom2, tokens.color.paper.bloom3].map((x) => x.toLowerCase())).toEqual(['#ffffff', '#a8c9c8', '#2f6b69'])
+    expect([tokens.color.ink.bloom1, tokens.color.ink.bloom2, tokens.color.ink.bloom3].map((x) => x.toLowerCase())).toEqual(['#0f1a1a', '#2f6b69', '#a8c9c8'])
+    expect(bloomCss).toMatch(/:root,\n\[data-theme='light'\] \{\n  --bloom-blend: multiply;/)
+    expect(bloomCss).toMatch(/@media \(prefers-color-scheme: dark\) \{\n  :root:not\(\[data-theme='light'\]\) \{\n    --bloom-blend: lighten;/)
+    expect(bloomCss).toMatch(/\[data-theme='dark'\] \{\n  --bloom-blend: lighten;/)
+    expect(find('.bloom__petal')).toMatch(/mix-blend-mode: var\(--bloom-blend\)/)
+  })
+  it('petal colours are teal only: no blue, purple or orange (hue 170–190° where coloured)', () => {
+    for (const t of ['paper', 'ink'] as const)
+      for (const k of ['bloom1', 'bloom2', 'bloom3'] as const) {
+        const { h, s } = hsl(tokens.color[t][k])
+        if (s > 0.05) {
+          expect(h, `${t}.${k}`).toBeGreaterThanOrEqual(170)
+          expect(h, `${t}.${k}`).toBeLessThanOrEqual(190)
+        }
+      }
+  })
+  it('glow lowered (0.15, was 0.35)', () => expect(comp).toMatch(/const GLOW = 0\.15/))
+  it('words: sentence case, Google Sans Flex, not mono or uppercase; on a page-colour patch; hidden from screen readers', () => {
+    const w = find('.bloom__word')
+    expect(w).toMatch(/font-family: var\(--font-display\)/)
+    expect(w).not.toMatch(/mono|uppercase|letter-spacing/)
+    expect(w).toMatch(/background: var\(--color-bg\);\n  color: var\(--color-text\)/)
+    expect(contrast(tokens.color.paper.text, tokens.color.paper.bg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(tokens.color.ink.text, tokens.color.ink.bg)).toBeGreaterThanOrEqual(4.5)
+    expect(comp).toMatch(/<div className="bloom__guide" aria-hidden="true">/)
+    expect(comp).not.toMatch(/aria-live/)
+  })
+  it('no hint line, no "Pinned" word, no Tailwind classes', () => {
+    expect(comp.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '')).not.toMatch(/hint|Pinned|tracking-|font-mono|absolute inset/)
+  })
+  it('reduced motion: a still flower, no loop, no words', () => {
+    expect(comp).toMatch(/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/)
+    expect(comp).toMatch(/if \(mq\.matches\) \{\n        cancelAnimationFrame\(raf\)/)
+    expect(comp).toMatch(/draw\(STILL\)/)
+    expect(bloomCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\n  \.bloom__word \{\n    display: none;/)
+  })
+  it('pauses off-screen and in a hidden tab; touch keeps scrolling', () => {
+    expect(comp).toMatch(/new IntersectionObserver/)
+    expect(comp).toMatch(/if \(onScreen && !document\.hidden && !reducedRef\.current\) raf = requestAnimationFrame\(frame\)/)
+    expect(comp).toMatch(/document\.addEventListener\('visibilitychange', wake\)/)
+    expect(comp).toMatch(/if \(e\.pointerType === 'touch'/)
+    expect(find('.bloom')).toMatch(/touch-action: auto/)
+  })
+  it('only on /welcome, after the text (never behind it); not in the app', () => {
+    expect(welcome.indexOf('<BreathBloom')).toBeGreaterThan(welcome.indexOf('<div className="w-hero__text">'))
+    for (const f of walk(join(SRC)).filter((p) => /\.tsx?$/.test(p) && !p.includes(`${join('src', 'welcome')}`))) expect(readFileSync(f, 'utf8'), f).not.toMatch(/BreathBloom|bloom\.css/)
+    expect(find('.bloom')).toMatch(/position: relative/)
+    expect(find('.bloom')).not.toMatch(/position: absolute|z-index/)
+  })
+  it('the headline is readable (text on the page ≥ 4.5:1 in both themes)', () => {
+    const h1 = rules(welcomeCss).find((r) => r.sel === '.w-hero h1')!.body
+    expect(h1).not.toMatch(/color:/) // inherits the body text colour
+    expect(rules(welcomeCss).find((r) => r.sel === 'body')!.body).toMatch(/background: var\(--color-bg\);\n  color: var\(--color-text\)/)
+    for (const t of ['paper', 'ink'] as const) expect(contrast(tokens.color[t].text, tokens.color[t].bg)).toBeGreaterThanOrEqual(4.5)
   })
 })
 

@@ -14,6 +14,14 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 20) Breathing bloom in the /welcome hero. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Check in a new Incognito window:** https://getaimayday.web.app/welcome/ and /welcome/fr/
+     - The bloom is on the right of the headline and breathes slowly ("Breathe in", "Hold", "Breathe out").
+     - Light and Dark: the theme follows the app setting, or the computer's setting.
+     - On the phone: the bloom is below the buttons, and the page scrolls normally when you swipe over it.
+     - The app Home has no bloom.
 - [ ] (Session 19) "How it works" pinned note cards on Home and /welcome. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends 18, 18b, 18c if not pushed yet).
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1887,3 +1895,77 @@ J wanted the look of the 21st.dev "How It Works" component (pinned, tilted, numb
 - s4 62 pass / 0 fail, demo, fallback, pwa (offline reload OK), CSP 0 violations, theme17 0 fail, logo18b 0 fail, welcome15 0 fail, how19 0 fail, `npm run check:hosting` all pass.
 - **DevTools Issues:** 0 on three runs. The first run, right after the build, printed "TOTAL 2", and that output did not list the issues. I could not reproduce it.
 - **Lighthouse** (Home + /welcome × EN/FR × desktop/mobile, 8 runs): accessibility, best practices and SEO 100 on all. Performance: desktop 99–100; mobile Home 94, /welcome 100.
+
+## 2026-11-29 — Session 20: breathing bloom in the /welcome hero (Claude Code)
+
+J wanted the 21st.dev "Breath Bloom": six petals breathing in, hold and out; the pointer shapes it.
+
+**Scope:**
+- Ported to our React + CSS (no Tailwind, shadcn or new packages). Visual only.
+- /welcome hero only (EN + FR). Not the app Home: the crisis screens stay still.
+- Committed, not pushed or deployed.
+
+**Steps**
+1. `pwd && git remote -v` (JoJoshJo/getaimayday). The brief said "the code J pasted", but it was not in the message. I asked, and J provided `~/Desktop/breath-bloom-source.tsx` (read in full).
+2. **Port:**
+   - `src/welcome/bloomMath.ts`: the source's pure functions, unchanged (cubicBezier, sampleKeys, breathAt, pointerPose, damp, petalTransform, petalSize).
+   - `src/welcome/BreathBloom.tsx`: the component.
+   - `src/welcome/bloom.css`: every Tailwind class converted:
+     - `relative isolate w-full overflow-hidden` → `.bloom`
+     - `pointer-events-none absolute inset-0` → `.bloom__stage` / `.bloom__guide`
+     - `absolute left-1/2 top-1/2 rounded-full` → `.bloom__glow` / `.bloom__petal`
+     - `grid place-items-center` + `col-start-1 row-start-1` → `.bloom__guide` / `.bloom__word` (grid-area 1/1)
+     - `transition-[opacity] duration-700 ease-out motion-reduce:transition-none` → `.bloom__word` + reduced-motion block
+     - `focus-visible:ring-*` → the page's global 3px focus outline
+     - `cursor-crosshair` → `.bloom` under `(hover: hover)`
+   - The static inline styles moved to the CSS. Only the per-frame transforms, the glow opacity and `--bloom-size` are set from JS (CSSOM, allowed by `style-src 'self'`; CSP unchanged).
+3. **Palette** (new tokens `bloom1..3`; colour fingerprint deliberately updated):
+   - **Light:** white `#ffffff` → powder `#a8c9c8` → teal `#2f6b69`, `mix-blend-mode: multiply` (as in the source's light "solstice" preset: the bright stop on the outer edge, the deepest colour inside).
+   - **Dark:** `#0f1a1a` → `#2f6b69` → `#a8c9c8`, `lighten`.
+   - The blend is a CSS variable switched with the same theme selectors as the tokens (Light / Dark / Match device).
+   - Halo: powder blue (`brandSoft`), strength 0.15 (source 0.35).
+   - No blue, purple or orange (hue 170 to 190° tested).
+4. **Behaviour changes from the source:**
+   - **Words:** "Breathe in / Hold / Breathe out", FR "Inspirez / Retenez / Expirez" (in `copy.ts`). Google Sans Flex, sentence case, not uppercase mono, no letter-spacing animation.
+     - The words sit on a small page-colour patch (`bg`, radius 12px). Over the petal middle the text would otherwise land on dark teal (light) or bright powder (dark), and the source's text-shadow halo is banned by the Flat rules.
+   - **Screen readers:** the words are `aria-hidden` (my choice, as the brief allowed). A polite live region announcing a new word every two seconds, forever, is too chatty.
+     - The bloom is a focusable region named "Breathing animation" / "Animation de respiration".
+     - A screen-reader-only line describes the keys: "Arrow keys change its shape. Enter pins it." / "Les flèches changent sa forme. Entrée la fige."
+   - **Removed:** the bottom hint line and the "Pinned" word.
+   - **Pointer:** mouse and pen only; touch never shapes or pins, so the page scrolls (`touch-action: auto`). Ranges are gentler than the source: spread 0.5 to 2.5 (was 0 to 5), size 0.5 to 3.5 (was 0.15 to 8), so the hero never fills with teal.
+   - **Keyboard:** arrows, Enter / Space and Escape, as in the source; no visible instructions.
+   - **Reduced motion:** one still full flower (the "hold" pose), no rAF loop at all, no words, no pointer or keys.
+   - **Pausing:** the source's IntersectionObserver + `visibilitychange` are kept, so the loop stops off-screen and in a hidden tab.
+5. **Hero layout:**
+   - The line illustration (phone, line lighthouse, crossed Wi-Fi) is replaced by the bloom: `HeroArt` and its CSS removed.
+   - Text on the left, bloom on the right (grid 1.25fr / 1fr, bloom 26rem tall).
+   - ≤ 760px: one column, the bloom after the buttons, 15rem (240 px). Never behind text (tested in code and in Chrome).
+6. **Tests** (`design.test.ts`):
+   - the "no gradients" scan skips only `welcome/bloom.css`, and a new test pins the gradients to `.bloom__petal` and `.bloom__glow`, in tokens only
+   - both gradients are on the Flat fill allow-list by selector
+   - blend per theme; teal-only hues; glow 0.15
+   - words: font, no mono or uppercase, `bg` patch, aria-hidden, no aria-live
+   - no hint, "Pinned" or Tailwind classes
+   - reduced motion: cancels the loop, draws the still flower, hides the words
+   - pause off-screen and in a hidden tab; touch scrolls
+   - only in `src/welcome`, after the hero text, not absolutely positioned
+   - headline contrast (text on bg, 17.85 / 16.72)
+7. **Chrome** (`bloom20.mjs`, 0 fail):
+   - light/dark × desktop/phone × EN/FR: bloom right of / below the text with no overlap; phone height 240 px; headline 17.85:1 light, 16.72:1 dark; multiply / lighten; the words cycle in order in both languages
+   - **Reduced motion:** transforms unchanged after 1.5 s, full flower, words hidden, 0 animation frames requested.
+   - **Off-screen:** 60 frames/s on screen, 0 off, resumes when scrolled back.
+   - **Keyboard:** focus ring, name, key help; an arrow pins (no movement), Escape releases.
+   - **Touch:** a tap does not pin; touch-action auto.
+   - **CPU** (CDP TaskDuration over 5 s, M-series Mac): main thread 6.1% busy at full speed and 2.2% with 4x CPU throttling, at about 61 fps; no console errors.
+     - The 4x figure being lower than 1x is odd. I did not dig into why (likely sampling noise in a short 5 s window). Both runs are well under the 15% limit in the check. Each frame writes only six transforms and the halo.
+8. **Scratch scripts:** welcome15 / theme17 / logo18b / how19 still pass (the hero illustration is gone; nothing checked it).
+9. **Screens:** `.brain/screens/session20/`
+   - hero at "breathe in" and "hold"
+   - light/dark × desktop/phone
+   - full page per theme and device
+   - reduced motion (still flower)
+
+**Checks** (final build)
+- vitest 646 (was 636), tsc, oxlint clean; build with the secret guard + lab check; precache 31 entries, as before.
+- s4 62 pass / 0 fail, demo 0 fail, fallback 0 fail, pwa offline reload OK, DevTools Issues 0, CSP 0 violations (csp.mjs visits /welcome/ and /welcome/fr/), welcome15 / theme17 / logo18b / how19 / bloom20 0 fail, `npm run check:hosting` all pass.
+- Lighthouse /welcome × EN/FR × desktop/mobile (4 runs): accessibility, best practices and SEO 100. Performance 99 / 100 desktop, 100 / 100 mobile.

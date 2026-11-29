@@ -10,6 +10,7 @@ import type { ReactNode } from 'react'
 import { messages } from '../i18n/messages'
 import { ICON_STROKE, INCIDENT_ICON } from '../ui/icons'
 import { HowItWorks } from '../ui/HowItWorks'
+import { BreathBloom } from './BreathBloom'
 import { LogoWordmark } from '../ui/Logo'
 import { copy, REPO_URL, WELCOME_INCIDENTS, type WLang } from './copy'
 
@@ -32,42 +33,6 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
       {children}
       <ExternalLink className="w-ext" aria-hidden="true" size={14} strokeWidth={ICON_STROKE} />
     </a>
-  )
-}
-
-/** Line illustration made for this page: a phone with a checklist, a lighthouse (Session 18b, was a life buoy), a crossed-out signal. */
-function HeroArt() {
-  return (
-    <svg className="w-hero__art" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="70" y="20" width="100" height="168" rx="16" />
-        <line x1="108" y1="34" x2="132" y2="34" />
-        <rect x="86" y="58" width="16" height="16" rx="4" />
-        <polyline points="89,66 93,70 100,62" />
-        <line x1="110" y1="66" x2="154" y2="66" />
-        <rect x="86" y="90" width="16" height="16" rx="4" />
-        <polyline points="89,98 93,102 100,94" />
-        <line x1="110" y1="98" x2="146" y2="98" />
-        <rect x="86" y="122" width="16" height="16" rx="4" />
-        <line x1="110" y1="130" x2="150" y2="130" />
-        <line x1="86" y1="160" x2="154" y2="160" />
-      </g>
-      <g className="w-hero__light" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="186,118 196,108 206,118" />
-        <rect x="188" y="118" width="16" height="12" />
-        <line x1="183" y1="134" x2="209" y2="134" />
-        <polygon points="189,134 203,134 210,186 182,186" />
-        <line x1="185" y1="156" x2="207" y2="156" />
-        <line x1="184" y1="164" x2="208" y2="164" />
-        <polyline points="184,121 174,117 174,129 184,126" />
-        <polyline points="208,121 218,117 218,129 208,126" />
-      </g>
-      <g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.6">
-        <path d="M18 70 a40 40 0 0 1 44 -8" />
-        <path d="M28 82 a24 24 0 0 1 26 -5" />
-        <line x1="20" y1="54" x2="58" y2="96" />
-      </g>
-    </svg>
   )
 }
 
@@ -112,7 +77,6 @@ export function Welcome({ lang }: { lang: WLang }) {
 
       <main id="main">
         <section className="w-hero" aria-labelledby="hero-title">
-          <HeroArt />
           <div className="w-hero__text">
             <h1 id="hero-title">{c.heroTitle}</h1>
             <p className="w-lead">{c.heroIntro}</p>
@@ -126,6 +90,8 @@ export function Welcome({ lang }: { lang: WLang }) {
               </a>
             </div>
           </div>
+          {/* Session 20: the breathing bloom, beside the text (below it on phones), never behind it. */}
+          <BreathBloom words={c.bloom.words} label={c.bloom.label} keys={c.bloom.keys} />
         </section>
 
         <section id="how" className="w-section" aria-labelledby="how-title">

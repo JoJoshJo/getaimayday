@@ -30,6 +30,7 @@ export const copy = {
     heroIntro: 'A step-by-step guide for when a cyber attack hits your small business, and it keeps working when your internet is down.',
     open: 'Open AIMayday',
     seeHow: 'See how it works',
+    bloom: { words: ['Breathe in', 'Hold', 'Breathe out'] as [string, string, string], label: 'Breathing animation', keys: 'Arrow keys change its shape. Enter pins it.' },
     howTitle: 'How it works',
     wide: [
       { id: 'offline', title: 'Works when the internet is down', text: 'After the first visit, the app, the plans and your saved answers open with no connection. On a computer where Chrome can run Gemini Nano, questions are answered on the device itself.', alt: 'The ransomware plan open with the status "Offline" in the top bar. Made-up demo data.' },
@@ -66,6 +67,7 @@ export const copy = {
     heroIntro: 'Un guide étape par étape pour quand une cyberattaque frappe votre petite entreprise, qui fonctionne même sans internet.',
     open: 'Ouvrir AIMayday',
     seeHow: 'Voir comment ça marche',
+    bloom: { words: ['Inspirez', 'Retenez', 'Expirez'] as [string, string, string], label: 'Animation de respiration', keys: 'Les flèches changent sa forme. Entrée la fige.' },
     howTitle: 'Comment ça marche',
     wide: [
       { id: 'offline', title: 'Fonctionne quand internet est coupé', text: 'Après la première visite, l’application, les plans et vos réponses enregistrées s’ouvrent sans connexion. Sur un ordinateur où Chrome peut faire tourner Gemini Nano, les questions trouvent leur réponse sur l’appareil lui-même.', alt: 'Le plan rançongiciel ouvert avec le statut « Hors ligne » dans la barre du haut. Données de démonstration inventées.' },
