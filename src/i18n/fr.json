@@ -357,5 +357,12 @@
   "pack.err.rejected": "Le service d’IA n’a pas pu traiter cette demande. Vos autres réponses sont enregistrées.",
   "pack.err.other": "Cette partie n’a pas pu être créée. Vos autres réponses sont enregistrées.",
   "ready.downloadFailed": "L’IA sur l’appareil n’a pas pu être téléchargée sur cet appareil. Le Pack hors ligne et la liste d’étapes marchent sans elle.",
-  "print.fixitIntro": "Des vérifications simples pour les problèmes courants qui ne sont pas une attaque. Si l’un d’eux ressemble à une attaque, suivez le plan d’incident correspondant plus haut."
+  "print.fixitIntro": "Des vérifications simples pour les problèmes courants qui ne sont pas une attaque. Si l’un d’eux ressemble à une attaque, suivez le plan d’incident correspondant plus haut.",
+  "theme.title": "Thème",
+  "theme.device": "Comme l’appareil",
+  "theme.light": "Clair",
+  "theme.dark": "Sombre",
+  "theme.label.device": "Thème : comme l’appareil",
+  "theme.label.light": "Thème : clair",
+  "theme.label.dark": "Thème : sombre"
 }

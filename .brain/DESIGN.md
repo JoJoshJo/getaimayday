@@ -176,13 +176,15 @@ Body never below 16px. Line length capped at ~66ch.
 - **Home**: a soft `bg2` hero card (title, clean-device warning, description, "Something's wrong"), then incident tiles in a responsive grid (min 17rem), then the IT fix-its as small tiles (icon + title). The empty status line under the button takes no space (`position: absolute` while `:empty`), so there is no gap under "Something's wrong". Below 600px the button is full width.
 - **Home from 1024px (Session 11, Nielsen #6 recognition rather than recall)**: two columns, 7fr / 5fr. Left: the hero card. Right: "Or choose what happened" + the 5 incident tiles as a compact one-column list (icon beside title, description under it) + Past incidents. The open incident banner and the fix-its span both columns. Pure CSS grid on the unchanged DOM order (description, then tiles), so keyboard and screen reader order are the same; at 1440×900 the panel and all 5 tiles are visible without scrolling. Below 1024px: stacked, as before.
 - **Plan**: one panel in the incident's tint holding the header (icon, kicker, title, progress), the toolbar, and the current step as a white card. The incident log and back-online jobs follow in a `surface` card.
-- **Phones (≤640px)**: top bar on two rows (wordmark, status, language / nav); tiles show the icon beside the title.
+- **Phones (≤640px)**: top bar: wordmark, then status + language (one row from 390px, two rows at 320–360px because of the long status text, UX_AUDIT #19), then the nav on one row; the theme options are inside More; tiles show the icon beside the title.
 
 ---
 
 ## 6. Components
 
-**Top bar**: wordmark (life-buoy icon + "AIMayday"), nav **Home · Get ready · Incidents · Contacts · More** (Session 15: Contacts visible on every page for WCAG 3.2.6; Offline Pack, Setup, About AIMayday in a `<details>` menu that closes on page change, Escape and outside click), status chip, EN/FR toggle. The current page has a soft `bg2` background (`aria-current="page"`).
+**Top bar**: wordmark (life-buoy icon + "AIMayday"), nav **Home · Get ready · Incidents · Contacts · More** (Session 15: Contacts visible on every page for WCAG 3.2.6; Offline Pack, Setup, About AIMayday in a `<details>` menu that closes on page change, Escape and outside click), status chip, EN/FR toggle, theme switch (Session 17). The current page is underlined (Design v3; `aria-current="page"`).
+
+**Theme switch (Session 17)**: Match device (default) / Light / Dark, saved on the device (`localStorage` `aimayday.theme`, absent = Match device). `public/theme.js`, an external script loaded first in every page's `<head>` (app and /welcome), sets `data-theme` on `<html>` before the first paint; the token sheet already treats `data-theme` as an override with `prefers-color-scheme` as the fallback, so no colour value changed. From 641px: a 44px round icon button after EN/FR (half circle = Match device, sun = Light, moon = Dark; label "Theme: Match device" / "Thème : comme l’appareil") opening a three-option menu (closes on pick, Escape, outside click). Up to 640px: the same options as a "Theme" group at the bottom of **More**. Below 400px the nav uses label-size text, 2px side padding and no chevron on More, and below 360px the page gutter is 12px, so all five nav items fit one row at 320px in EN and FR.
 
 **Status chip**: soft pill, `ok` on `okBg` (Offline ready / Offline) or `warn` on `warnBg` (Preparing, Get ready · 3/5). Links to Get ready.
 

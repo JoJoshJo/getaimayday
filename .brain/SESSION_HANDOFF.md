@@ -14,6 +14,18 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 17) Light / dark switch. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **On your phone** (in dark mode), open https://getaimayday.web.app:
+     - A "New version ready" line may show; tap **Reload**, or close every AIMayday tab once.
+     - Open **More** → **Theme** → **Light**. The page turns light.
+     - **Reload: still Light.** Open https://getaimayday.web.app/welcome/ too: it is light as well.
+     - **More** → Theme → **Match device**: back to dark.
+  4) **On the computer:** a round button after EN/FR (half circle) opens the same three options.
+  5) **Before filming:** set **Light** so every shot matches (added to DEMO_SCRIPT).
+  6) **Decide:** at 320–360px the status chip and EN/FR still take two rows (they did before this session; the long chip text, UX_AUDIT #19, is wording you chose).
+     - Also, `.brain/DEMO_SCRIPT.md` still mentions the "navy panel" and "white step cards" from before Design v3 (Session 16). Its words were left to you.
 - [ ] (Session 16) Design v3: Flat (fewer boxes, outlined pill buttons). Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1510,4 +1522,90 @@ J: "All those little colored boxes all over the website (navy, gold, blue, green
 - the demo line (now quiet)
 - the More menu and the contacts dialog (popovers need an edge)
 - the EN/FR toggle (a segmented control, now a pill)
+
+
+## 2026-11-29 — Session 17: Light / dark switch (Claude Code)
+
+**Problem:** on J's phone (dark mode) the app was always dark, with no way to switch.
+
+**Scope:**
+- Changed: theme handling, the top bar control, tests, and docs (DESIGN.md, DEMO_SCRIPT.md).
+- Not changed: no route, AI, data or existing wording (only new `theme.*` strings), and no colour token value (fingerprint test).
+- Committed, not pushed or deployed.
+
+**Steps**
+1. `pwd && git remote -v` (JoJoshJo/getaimayday).
+2. **Found:** `src/ui/applyTokens.ts` already had `data-theme="light|dark"` as an override, with `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) … }` as the fallback.
+   - So putting `data-theme` on `<html>` is all a switch needs.
+   - The CSS needed no move from media queries, and no colour value changed.
+3. **`public/theme.js`** (new, about 10 lines):
+   - Reads `localStorage['aimayday.theme']`. If it is `light` or `dark`, it sets `data-theme` on `<html>`. It is wrapped in try/catch and an IIFE (no global).
+   - Loaded as the first element after `<meta charset>` in `index.html`, `welcome/index.html` and `welcome/fr/index.html`: `<script src="/theme.js"></script>`.
+   - It is external and blocking, so it runs before the first paint, and the CSP (script-src 'self', no inline) is unchanged.
+   - Vite copies it as is from public/. Workbox precaches it (globPatterns include js), so it works offline.
+4. **`src/ui/theme.ts`** (new): `THEME_KEY`, `THEMES` (device/light/dark), `getTheme`, `applyTheme` (removes `data-theme` for device), `setTheme` (save or remove, apply, notify), `useTheme` (useSyncExternalStore). Storage is in try/catch; when it is blocked, the choice still applies until the page closes.
+5. **`src/ui/ThemeSwitch.tsx`** (new):
+   - `ThemeSwitch`: a `<details>` whose summary is a 44px round icon button. The icon is lucide `Contrast` (half circle) for Match device, `Sun` for Light, `Moon` for Dark. Its aria-label/title is "Theme: Match device" / "Thème : comme l’appareil", and so on.
+   - The menu has three option buttons with `aria-pressed`, an icon and a check on the current one. It closes on pick (focus back on the button), on Escape and on an outside click.
+   - `ThemeList`: the same three options as a "Theme" group inside More.
+   - `App.tsx`: `<ThemeSwitch />` after `<LangToggle />`, `<ThemeList />` as the last item of More.
+6. **i18n** (+7 keys each): `theme.title`, `theme.device|light|dark`, `theme.label.device|light|dark`.
+   - EN: Match device / Light / Dark.
+   - FR: Comme l’appareil / Clair / Sombre; "Thème : comme l’appareil" (a plain space before ":", like the rest of fr.json).
+7. **styles.css:**
+   - `.thememenu*` (the menu reuses the More menu look).
+   - ≤640px: the icon is hidden and the More group shown.
+   - **Small phones fix** (below).
+
+**Bug found and fixed on the way (it predated this session):**
+- At 320, 360 and 390px the five nav items were wider than the row: EN 363px and FR 386px, on a 288px row at 320.
+- Phones zoom the page out to fit wider content, so the layout viewport became 379px (EN) or 402px (FR). "More" sat past the right edge and could not be tapped at 320px (Playwright: "Contacts intercepts pointer events").
+- The Session 15 `navchk.mjs` compared `scrollWidth` with `innerWidth`, both 379, so it reported no overflow. Same at the Session 16 commit (checked in a scratch worktree).
+- **Options measured with injected CSS:**
+  - (A) keep all five items, with label-size text, 2px padding and no chevron below 400px, plus a 12px page gutter below 360px
+  - (B) hide "Home" on phones, since the logo links home
+- **Chose A:** no item or flow removed. Now `innerWidth` equals the phone width and the nav is on one row at 320/360/390 in EN and FR.
+- Still true, as before: the status chip + EN/FR take two rows at 320–360 (long chip text, UX_AUDIT #19, J's wording; J TODO).
+
+**Tests:** `tests/theme.test.ts` (+17).
+- `theme.js` run in a VM:
+  - dark/light saved → `data-theme`
+  - nothing saved or junk → none
+  - storage blocked → no error
+- Same key as theme.ts.
+- Every page loads `/theme.js` as its first script, has no inline `<script>`, and the CSP script-src has no unsafe-inline, nonce or hash.
+- `theme.ts`:
+  - default is device
+  - set/save/remove and `data-theme`
+  - storage blocked still applies
+- Tokens: the device fallback media query; `data-theme` dark/light blocks carry their palette; a **sha256 fingerprint of every colour and tint**, taken before the session, so no value changed.
+- The control: placement in App, ≤640 CSS, 44px sizes, and the EN/FR labels.
+
+**Browser** (`scratchpad/pw/theme17.mjs`, 34 PASS):
+- default Match device
+- the 44×44 button and its label
+- the menu: 3 options, current one pressed; Escape closes and returns focus
+- Dark: saved, page `rgb(25,22,20)`; **reload still dark**
+- **no flash:** with every `/assets/*.js` blocked, `<html>` already has `data-theme="dark"` (theme.js alone)
+- /welcome and /welcome/fr/ follow the choice
+- Light on a dark device: white page; reload still white
+- **Match device:** nothing saved; dark device → dark; device switched to light → white without a reload
+- FR label and options
+- 641/768/1024: icon shown, no horizontal scroll
+- 320/360/390 × EN/FR: the page fits the phone, nav on one row, icon moved to More
+- 320: More holds 3 options ≥ 44px; Light from More is saved and survives a reload
+- no console errors
+
+**Checks**
+- vitest 568 (was 551), tsc, oxlint clean; build with the secret guard + lab check.
+- s4 62/0, demo 5/0, fallback pass, pwa offline reload OK, csp 0 violations, issues 0, welcome15 0 fail, navchk pass, `npm run check:hosting` all pass.
+- Lighthouse, Home and /welcome × EN/FR × desktop/mobile (8 runs): accessibility, best practices and SEO 100 on all. Performance: home 99 desktop / 94 mobile, welcome 100.
+
+**Screenshots:** `.brain/screens/session17/`
+- menu (light desktop)
+- Home and /welcome forced dark
+- More with the Theme group at 320 (EN, FR)
+- Home forced light at 320
+
+**Left as is:** /welcome applies the saved choice but has no switch of its own. It is a separate page with its own copy file, and the brief asked for the switch in the app top bar.
 \n

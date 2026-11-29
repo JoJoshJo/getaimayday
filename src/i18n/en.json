@@ -357,5 +357,12 @@
   "pack.err.rejected": "The AI service could not handle this request. Your other answers are saved.",
   "pack.err.other": "This part could not be built. Your other answers are saved.",
   "ready.downloadFailed": "The on-device AI could not be downloaded on this device. The Offline Pack and the checklist work without it.",
-  "print.fixitIntro": "Simple checks for common problems that are not an attack. If one looks like an attack, use the matching incident plan above."
+  "print.fixitIntro": "Simple checks for common problems that are not an attack. If one looks like an attack, use the matching incident plan above.",
+  "theme.title": "Theme",
+  "theme.device": "Match device",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "theme.label.device": "Theme: Match device",
+  "theme.label.light": "Theme: Light",
+  "theme.label.dark": "Theme: Dark"
 }

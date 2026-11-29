@@ -20,6 +20,7 @@ import { useI18n } from './i18n'
 import { LangToggle, StatusChip, Wordmark } from './ui/components'
 import { useConnection } from './ui/useConnection'
 import { UpdateBanner } from './ui/UpdateBanner'
+import { ThemeList, ThemeSwitch } from './ui/ThemeSwitch'
 import { useSwUpdate } from './ui/useSwUpdate'
 
 const Styleguide = lazy(() => import('./features/styleguide/Styleguide'))
@@ -92,12 +93,15 @@ function TopBar() {
             <li>
               <a href={lang === 'fr' ? '/welcome/fr/' : '/welcome/'}>{t('nav.about')}</a>
             </li>
+            {/* Session 17: on phones the theme options live here (no room for the icon on one row). */}
+            <ThemeList />
           </ul>
         </details>
       </nav>
       <div className="topbar__end">
         <StatusChip state={connection} ready={ready} />
         <LangToggle />
+        <ThemeSwitch />
       </div>
     </header>
   )

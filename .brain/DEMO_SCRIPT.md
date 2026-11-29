@@ -4,7 +4,7 @@ For J. Plain words, your own voice, calm. Each scene says what is on screen, wha
 
 All data on screen is fake (Sunrise Dental, Riverdale GA, 555-01xx). The "Demo data" line under the top bar stays visible in every shot. That is fine and honest.
 
-**The look (Session 9 and 10, "Warm and human"):** round Google Sans Flex font, sentence case, a calm colour and icon per incident (ransomware is navy), white step cards, a round check that turns green with a green "Logged" mark. Red-orange only on **Something's wrong** and the **Avoid** boxes. Top bar: **Home · Get ready · Incidents · Contacts · More** (Offline Pack, Setup and About AIMayday are under **More**; Session 15). Anything filmed before Session 9 shows the old look: film it again.
+**The look (Session 9 and 10, "Warm and human"):** round Google Sans Flex font, sentence case, a calm colour and icon per incident (ransomware is navy), white step cards, a round check that turns green with a green "Logged" mark. Red-orange only on **Something's wrong** and the **Avoid** boxes. Top bar: **Home · Get ready · Incidents · Contacts · More** (Offline Pack, Setup and About AIMayday are under **More**; Session 15). A round theme button sits after EN/FR (Session 17; on phones it is under **More** → Theme): set **Light** before filming so every shot matches, whatever the computer's own setting. Anything filmed before Session 9 shows the old look: film it again.
 
 ---
 
