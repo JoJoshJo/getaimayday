@@ -14,6 +14,7 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 18c) DEMO_SCRIPT.md now describes the final look (read "The look" at the top before filming). New French share line is in. The same push + deploy as 18b covers it.
 - [ ] (Session 18b) New logo: the lighthouse. Committed on top of Session 18; one push and one deploy cover both.
   1) **Push and deploy:** use the Session 18 steps just below, once.
   2) **Tab icon:** in a new Incognito window, check the browser tab shows the lighthouse in light and dark browser themes. Chrome may keep the old icon for a while; open https://getaimayday.web.app/favicon.svg once to refresh it.
@@ -1783,3 +1784,34 @@ J picked a lighthouse: a light that keeps guiding you when everything else is da
 - logo18b.mjs: top bar mark in the theme colours (light/dark, desktop 36 px / phone 32 px, no overflow), /welcome header + footer, Print (hidden on screen, shown on paper): 0 fail.
 - Lighthouse, Home + ransomware plan + /welcome × EN/FR × desktop/mobile (12 runs): accessibility, best practices and SEO 100 on all.
   - Performance: desktop 99–100; mobile home 94, plan 98–100, welcome 100.
+
+## 2026-11-29 — Session 18c: demo script matches the final look; new French share line (Claude Code)
+
+Docs only, plus one share image. Committed, not pushed or deployed.
+
+**Steps**
+1. `pwd && git remote -v` (JoJoshJo/getaimayday).
+2. **`.brain/DEMO_SCRIPT.md`:** checked each visual description against the Session 18b screenshots and the real labels in `src/i18n/en.json` ("Mark done", "Logged {time}", "Found on screen · please confirm", "Before anything is sent"). Scenes, times and spoken lines are unchanged.
+   - **"The look":** rewritten for the final app:
+     - flat white page with no cards
+     - the palette: teal links, icons and main buttons; powder blue for the selected EN/FR
+     - orange only on Something's wrong and Avoid; one teal icon colour for every incident
+     - Mark done pill, the lighthouse logo, the top bar with Contacts and More, the theme under More on phones
+     - set Light before filming; re-film anything from before 18b
+   - **Before filming:** new step 7: Light on both machines, and a tab on /welcome/ for the opening shot.
+   - **Scene 1:** opens on /welcome in Light (logo, line drawing, hero title, orange help button), then the desk pan as before.
+   - **Visual wording updated in:**
+     - scene 2: heading on a white page, not a "soft card"; the Avoid note is peach with an orange bar, not "red-edged"
+     - scene 3: no "navy panel"; a teal lock next to the title
+     - scene 4: Mark done
+     - scene 5: a blue-grey confirm area
+     - scene 7: a blue-grey preview box
+     - scene 8: the selected language turns powder blue
+     - scene 10: a white title card with the lighthouse logo
+     - the badge checklist line about the look
+3. **French share line:** J's wording "Une aide étape par étape en cas de cyberattaque. Fonctionne même sans internet." (was my "quand une cyberattaque frappe / hors ligne").
+   - Changed in `brand/og.html` and in the `og:image:alt` of `welcome/fr/index.html`.
+   - `public/og/og-fr.png` re-rendered (same script as 18b). `og-en.png` is unchanged (restored from git after the render).
+
+**Checks:** vitest 621 pass, build with the secret guard, `npm run check:hosting` all pass.
+
