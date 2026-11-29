@@ -60,9 +60,6 @@ a:not([class]) {
   color: var(--color-text);
 }
 
-.w-logo svg {
-  color: var(--color-brand);
-}
 
 :focus-visible {
   outline: 3px solid var(--color-focus);
@@ -116,6 +113,17 @@ a:not([class]) {
   font-weight: var(--weight-bold);
   font-size: 1.25rem;
   text-decoration: none;
+}
+
+.w-logo > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.w-logo .logo {
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 .w-nav {
@@ -207,8 +215,8 @@ a:not([class]) {
   color: var(--color-text);
 }
 
-.w-hero__buoy {
-  color: var(--color-brand); /* Session 18: the danger colour stays on danger elements */
+.w-hero__light {
+  color: var(--color-brand); /* Session 18b: a line lighthouse (was a life buoy); never the danger colour */
 }
 
 .w-hero h1 {

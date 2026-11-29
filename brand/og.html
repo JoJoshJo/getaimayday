@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  Session 18b: the 1200×630 share image (Open Graph) for / and /welcome.
+  Rendered to public/og/og-en.png and og-fr.png by a Chrome screenshot of this page
+  at 1200×630 (og.html#en, og.html#fr). Plain white, the mark, the wordmark, one line.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Google Sans Flex';
+        font-weight: 1 1000;
+        src: url(../node_modules/@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-rond-normal.woff2) format('woff2-variations');
+      }
+      html, body { margin: 0; width: 1200px; height: 630px; background: #ffffff; }
+      body {
+        display: grid; place-content: center; justify-items: center; gap: 40px;
+        font-family: 'Google Sans Flex', sans-serif; font-variation-settings: 'ROND' 100; color: #14181b;
+      }
+      .lockup { display: flex; align-items: center; gap: 28px; }
+      .lockup svg { width: 180px; height: 180px; }
+      .name { font-size: 120px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+      .ai { color: #2f6b69; }
+      p { margin: 0; font-size: 44px; font-weight: 500; text-align: center; max-width: 1000px; line-height: 1.25; }
+    </style>
+  </head>
+  <body>
+    <div class="lockup">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="#a8c9c8" d="M26 15 9 11v11l17-4zM38 15l17-4v11l-17-4zM26 13h12v7H26z"/>
+        <path fill="#14181b" d="M23 12 32 4l9 8zM22 21h20v3H22z"/>
+        <path fill="#2f6b69" d="M25 24h14l1.76 12H23.24zM22.35 42h19.3L44 58H20zM14 58h36v3H14z"/>
+        <path fill="#ffffff" d="M23.24 36h17.52l.89 6H22.35z"/>
+      </svg>
+      <span class="name"><span class="ai">AI</span>Mayday</span>
+    </div>
+    <p id="line">Step-by-step help when a cyber attack hits. Works offline.</p>
+    <script>
+      if (location.hash === '#fr') {
+        document.documentElement.lang = 'fr'
+        document.getElementById('line').textContent = 'Une aide étape par étape quand une cyberattaque frappe. Fonctionne hors ligne.'
+      }
+    </script>
+  </body>
+</html>

@@ -28,6 +28,7 @@ const paper = {
   brand: '#2f6b69', // powder blue's dark teal: links, icons, focus ring, current nav, pill borders (6.13:1 on white)
   brandSoft: POWDER, // selected states only (pressed EN/FR, chosen theme), with dark text on it
   onBrandSoft: '#14181b',
+  logoBeam: POWDER, // Session 18b: the lighthouse beams (non-text)
   accent: ORANGE, // danger only: "Something's wrong", Avoid and attack warnings
   accentText: '#a33a00', // same hue, darker: the "Avoid" label
   onAccent: '#14181b', // white on orange is 3.31:1, so dark text
@@ -55,6 +56,7 @@ const ink: typeof paper = {
   brand: POWDER,
   brandSoft: POWDER,
   onBrandSoft: '#14181b',
+  logoBeam: '#e3efee', // lighter than the powder-blue tower so the beams stay apart from it
   accent: ORANGE,
   accentText: '#ff9a63',
   onAccent: '#14181b',

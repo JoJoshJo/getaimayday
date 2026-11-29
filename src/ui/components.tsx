@@ -1,6 +1,6 @@
-import { LifeBuoy } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { ICON_STROKE, SOURCE_ICON } from './icons'
+import { LogoWordmark } from './Logo'
 import { LANGUAGES } from '../i18n/messages'
 import type { Source } from '../ai/router'
 import type { ConnectionState } from './useConnection'
@@ -37,13 +37,9 @@ export function LangToggle() {
   )
 }
 
+/** Session 18b: the lighthouse mark + "AIMayday" (src/ui/Logo.tsx). */
 export function Wordmark() {
-  return (
-    <span className="wordmark">
-      <LifeBuoy aria-hidden="true" size={24} strokeWidth={ICON_STROKE} />
-      AIMayday
-    </span>
-  )
+  return <LogoWordmark className="wordmark" />
 }
 
 /** Segmented progress: one segment per step. */

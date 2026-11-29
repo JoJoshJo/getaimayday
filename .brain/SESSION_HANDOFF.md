@@ -14,6 +14,11 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 18b) New logo: the lighthouse. Committed on top of Session 18; one push and one deploy cover both.
+  1) **Push and deploy:** use the Session 18 steps just below, once.
+  2) **Tab icon:** in a new Incognito window, check the browser tab shows the lighthouse in light and dark browser themes. Chrome may keep the old icon for a while; open https://getaimayday.web.app/favicon.svg once to refresh it.
+  3) **Link preview:** paste https://getaimayday.web.app/welcome/ into a chat app or https://www.opengraph.xyz. It should show the white card: lighthouse, AIMayday, "Step-by-step help when a cyber attack hits. Works offline." Previews can be cached for days by those apps.
+  4) **Phone:** if the app was installed, remove it and add it again to get the lighthouse home-screen icon.
 - [ ] (Session 18) New palette: powder blue, white, racing orange. Not pushed yet. LAST design change before filming.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1689,3 +1694,92 @@ J dislikes the warm "coffee brown" neutrals.
 - Success uses **green** (kept, AA in both themes).
 - "Getting ready" and "To do" are a cool **slate**, not the accent: orange is danger only, and teal is already the brand.
 \n
+## 2026-11-29 — Session 18b: new logo, the lighthouse (Claude Code)
+
+J picked a lighthouse: a light that keeps guiding you when everything else is dark (the app works when the internet is down).
+
+**Scope:**
+- Changed: the logo (mark, wordmark), every icon file, the web manifest icons and theme colour, share images, /brand/, tests, DESIGN.md.
+- Not changed: app wording, routes, AI or data. Offline precache behaviour is the same.
+- Committed, not pushed or deployed.
+
+**Steps**
+1. `pwd && git remote -v` (JoJoshJo/getaimayday).
+2. **Mapped the logo uses:**
+   - lucide `LifeBuoy` in the top bar Wordmark (`src/ui/components.tsx`) and the /welcome header.
+   - A line buoy in the /welcome hero illustration.
+   - `public/logo.svg` (placeholder) → icons generated at build by `@vite-pwa/assets-generator` (`pwa-assets.config.ts`), and head links injected only into the app page.
+   - /welcome pages linked `/favicon.ico` by hand. Print and loading states had no logo.
+3. **Drew the mark** (flat SVG, 64 grid), checked on a contact sheet at 256/64/32/16 px on white, Chrome light grey, #121416 and Chrome dark grey:
+   - **Shapes:** tapered tower + base, gallery deck, lamp room, roof, one band, two short beams.
+   - **Light:** tower `#2f6b69`, roof `#14181b`, band `#ffffff`, lamp + beams `#a8c9c8`.
+   - **Dark:** tower `#a8c9c8`, roof `#f2f4f4`, band `#121416`, lamp + beams `#e3efee`.
+     - The band is the page colour in both themes; a white band on a powder tower would be about 1.5:1.
+     - The beams are a lighter teal than the powder tower so they stay apart from it.
+   - First draft: in dark the roof and the lamp merged. A one-unit gap now separates roof, lamp and deck.
+   - First draft: the beams were too long. They are now shorter.
+4. **Small versions (no band):**
+   - `lighthouse-small*.svg` (32 grid) for the 32 px favicon.
+   - `lighthouse-16*.svg`, a pixel version on whole pixels (crispEdges), for 16 px. The 32-grid version blurred the roof at 16 px.
+   - Checked at 16 px on Chrome light (#ffffff, #dee1e6) and dark (#35363a, #202124) tab bars (`.brain/screens/session18b/favicon-16-tabbars.png`).
+5. **Icons** (`npm run brand` = `scripts/brand-icons.mjs`, sharp from the existing assets-generator dev dependency; outputs committed in public/):
+   - `favicon.svg`: small mark; switches colours with `prefers-color-scheme`.
+   - `favicon.ico`: 16 (pixel mark) + 32 (small mark).
+   - `favicon-32x32.png`.
+   - The favicon PNG/ICO have a white rounded tile so they read on dark tab bars too.
+   - `apple-touch-icon-180x180.png` (opaque white).
+   - `pwa-192x192.png` and `pwa-512x512.png`.
+   - `maskable-icon-512x512.png`: white to the edges; the farthest point of the mark is 191 px from the centre, inside the 205 px safe zone.
+   - Removed `public/logo.svg`, `pwa-assets.config.ts` and the `pwaAssets` option. The links are now written into all three HTML pages, so /welcome gets the full set too.
+6. **Manifest:**
+   - Icons listed by hand (192, 512, 512 maskable).
+   - `theme_color` is `#ffffff` (was #121416), the same as `background_color`.
+   - Each page also has `<meta name="theme-color">` per scheme: `#ffffff` light, `#121416` dark.
+7. **Gotcha, precache:**
+   - Icon `src` with a leading slash made the manifest icons and the glob both list them. Same revision, so harmless, and the old build already listed pwa-192 twice the same way.
+   - I kept no slash, as before.
+   - A new test fails if one URL ever appears with two different revisions, which is the case that breaks the offline cache (pwa.config.ts note).
+8. **UI:** `src/ui/Logo.tsx` + `src/ui/logo.css`.
+   - The mark is coloured by tokens: tower `brand`, roof `text`, band `bg`, beams the new token `logoBeam` (paper #a8c9c8, ink #e3efee).
+   - The wordmark is "AI" in brand and "Mayday" in text, Google Sans Flex bold.
+   - The link name stays "AIMayday"; the SVG is aria-hidden.
+   - Used in:
+     - the top bar (36 px, 32 px on phones)
+     - /welcome header and footer (footer: new logo link above the disclaimer)
+     - Print, on paper only (`printonly`; the top bar is not printed)
+   - No loading or empty state showed a logo, so none was changed.
+   - /welcome hero: the line buoy became a line lighthouse in brand.
+9. **Gotcha, hairline:** a faint line showed at the band edges on the 512 px icons (two slanted edges anti-aliased on top of each other). The tower is now two pieces around the band, sharing only horizontal edges.
+10. **Share image 1200×630** (`public/og/og-en.png`, `og-fr.png`):
+   - A Chrome screenshot of `brand/og.html` (#en / #fr) with the bundled Google Sans Flex.
+   - Plain white: mark, wordmark, "Step-by-step help when a cyber attack hits. Works offline."
+   - **FR line (my translation, please check):** "Une aide étape par étape quand une cyberattaque frappe. Fonctionne hors ligne."
+   - og tags added to `/` (index.html had none). /welcome and /welcome/fr/ switched from the 1280×720 app screenshot to these.
+   - `**/og/**` is in globIgnores: never precached.
+11. **/brand/README.md:** files, colours, wordmark, minimum size (full mark 32 px; small below; pixel mark at 16), "do not recolour in orange", flat only, white tile on photos.
+12. **Tests:** new `tests/brand.test.ts` (31 tests):
+   - the brand files exist; flat only (no gradient, filter, stroke or opacity); palette colours only; no orange
+   - the light/dark colours of each part; small versions have no band; the UI mark has the same shapes as the brand file
+   - the favicon.svg dark variant
+   - logo.css uses the tokens; token values match the brand files; contrast (tower and roof ≥ 3:1, "AI" ≥ 4.5:1, dark beams ≥ 3:1)
+   - no LifeBuoy left
+   - icon sizes and ICO entries; maskable corners and safe zone white, tower teal; apple icon opaque
+   - manifest icons and colours; precache patterns unchanged and og ignored; head links + theme-color on all 3 pages
+   - og tags and 1200×630 white PNGs; built sw.js has no URL with two revisions, all icons precached, no og or logo.svg
+   - `design.test.ts` now checks favicon.svg for orange (was logo.svg).
+   - `theme.test.ts`: colour fingerprint deliberately updated (+ logoBeam).
+13. **Screens:** `.brain/screens/session18b/`
+   - shots16 set (Home, plan, Back online, /welcome × light/dark × desktop/phone)
+   - top bar close-ups (light/dark, desktop/phone)
+   - /welcome hero and footer
+   - print preview + first page PDF
+   - icons sheet with the safe-zone circle
+   - 16 px tab bars
+   - og-en.png
+
+**Checks** (final build)
+- vitest 621 (was 590), tsc, oxlint clean; build with the secret guard + lab check; precache 31 entries, as before.
+- s4, demo, fallback, pwa (manifest 192 / 512 / 512 maskable, theme #ffffff, offline reload OK), issues 0, CSP 0 violations, welcome15 0 fail, theme17 0 fail, `npm run check:hosting` all pass.
+- logo18b.mjs: top bar mark in the theme colours (light/dark, desktop 36 px / phone 32 px, no overflow), /welcome header + footer, Print (hidden on screen, shown on paper): 0 fail.
+- Lighthouse, Home + ransomware plan + /welcome × EN/FR × desktop/mobile (12 runs): accessibility, best practices and SEO 100 on all.
+  - Performance: desktop 99–100; mobile home 94, plan 98–100, welcome 100.

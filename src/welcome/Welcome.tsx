@@ -5,10 +5,11 @@
  * (header links, hero, three cards, two wide cards, a grid, two guide cards, link footer),
  * in AIMayday's own look (DESIGN.md Direction C).
  */
-import { ArrowRight, ClipboardCheck, ExternalLink, LifeBuoy, ListChecks, Send, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, ExternalLink, ListChecks, Send, ShieldCheck, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { messages } from '../i18n/messages'
 import { ICON_STROKE, INCIDENT_ICON } from '../ui/icons'
+import { LogoWordmark } from '../ui/Logo'
 import { copy, REPO_URL, WELCOME_INCIDENTS, type WLang } from './copy'
 
 const LANG_KEY = 'aimayday.lang'
@@ -34,7 +35,7 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
   )
 }
 
-/** Line illustration made for this page: a phone with a checklist, a life buoy, a crossed-out signal. */
+/** Line illustration made for this page: a phone with a checklist, a lighthouse (Session 18b, was a life buoy), a crossed-out signal. */
 function HeroArt() {
   return (
     <svg className="w-hero__art" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
@@ -51,13 +52,15 @@ function HeroArt() {
         <line x1="110" y1="130" x2="150" y2="130" />
         <line x1="86" y1="160" x2="154" y2="160" />
       </g>
-      <g className="w-hero__buoy" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-        <circle cx="196" cy="150" r="26" />
-        <circle cx="196" cy="150" r="11" />
-        <line x1="178" y1="132" x2="188" y2="142" />
-        <line x1="214" y1="132" x2="204" y2="142" />
-        <line x1="178" y1="168" x2="188" y2="158" />
-        <line x1="214" y1="168" x2="204" y2="158" />
+      <g className="w-hero__light" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="186,118 196,108 206,118" />
+        <rect x="188" y="118" width="16" height="12" />
+        <line x1="183" y1="134" x2="209" y2="134" />
+        <polygon points="189,134 203,134 210,186 182,186" />
+        <line x1="185" y1="156" x2="207" y2="156" />
+        <line x1="184" y1="164" x2="208" y2="164" />
+        <polyline points="184,121 174,117 174,129 184,126" />
+        <polyline points="208,121 218,117 218,129 208,126" />
       </g>
       <g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.6">
         <path d="M18 70 a40 40 0 0 1 44 -8" />
@@ -91,8 +94,7 @@ export function Welcome({ lang }: { lang: WLang }) {
       </a>
       <header className="w-header">
         <a className="w-logo" href={pageFor(lang)}>
-          <LifeBuoy aria-hidden="true" size={28} strokeWidth={ICON_STROKE} />
-          AIMayday
+          <LogoWordmark />
         </a>
         <nav className="w-nav" aria-label={c.nav.label}>
           <a href="#how">{c.nav.how}</a>
@@ -282,6 +284,9 @@ export function Welcome({ lang }: { lang: WLang }) {
           </div>
         </div>
         <div className="w-footer__end">
+          <a className="w-logo" href={pageFor(lang)}>
+            <LogoWordmark />
+          </a>
           <p>{c.footer.disclaimer}</p>
           <p className="w-muted">{c.footer.built}</p>
           <LangLinks lang={lang} label={c.langLabel} />

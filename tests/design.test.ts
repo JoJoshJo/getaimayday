@@ -284,7 +284,8 @@ describe('Session 18: powder blue, white, racing orange', () => {
     const ALLOWED = /^(\.btn-mayday(:hover)?|\.donot|\.donot__label|\.printplans__donot|\.fixit__attack|\.w-help(:hover)?)$/
     const bad = allRules.filter((r) => /var\(--color-(accent|accent-text|avoid-bg|on-accent)\)/.test(r.body) && !ALLOWED.test(r.sel)).map((r) => r.sel)
     expect(bad).toEqual([])
-    expect(readFileSync(join(__dirname, '..', 'public', 'logo.svg'), 'utf8').toLowerCase()).not.toContain('#f45b0b')
+    // Session 18b: the lighthouse replaced public/logo.svg; no orange in it (tests/brand.test.ts covers every file).
+    expect(readFileSync(join(__dirname, '..', 'public', 'favicon.svg'), 'utf8').toLowerCase()).not.toContain('#f45b0b')
   })
   it('one colour for all incident icons: the brand (teal in light, powder blue in dark)', () => {
     for (const theme of ['paper', 'ink'] as const)

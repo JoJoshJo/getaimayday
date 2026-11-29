@@ -142,9 +142,9 @@ describe('tokens: data-theme forces a theme, Match device follows prefers-color-
   })
   // A fingerprint of every colour and tint in both themes. Changing a colour must be a deliberate
   // edit here. Session 17: taken before the switch (no value changed). Session 18: new palette
-  // (powder blue / white / racing orange), deliberately updated.
+  // (powder blue / white / racing orange), deliberately updated. Session 18b: + logoBeam (lighthouse beams).
   it('no colour token value changed by accident', () =>
-    expect(createHash('sha256').update(JSON.stringify({ c: tokens.color, t: tokens.tint })).digest('hex')).toBe('dde51b2f7d7d4f8aa93af5f61a38ccea4626c556ad7465aceb0696c09dbaa9a7'))
+    expect(createHash('sha256').update(JSON.stringify({ c: tokens.color, t: tokens.tint })).digest('hex')).toBe('2aa52fd604a739b318ff84483196a32e1ef0688fd047abfcb02876ce757bb957'))
 })
 
 describe('the control', () => {

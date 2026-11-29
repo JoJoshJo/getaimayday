@@ -9,6 +9,7 @@ import { FIXIT_TOPICS } from '../../fixits/schema'
 import { getPlan, rawPlans } from '../../plans'
 import type { PlanStep } from '../../plans/schema'
 import { store } from '../../storage/localAdapter'
+import { Wordmark } from '../../ui/components'
 import { ContactsCard } from '../contacts/ContactsCard'
 import { useSetup } from '../setup/useSetup'
 
@@ -24,6 +25,10 @@ export function PrintPlans() {
 
   return (
     <div className="screen printplans">
+      {/* Session 18b: the logo on paper (the top bar is not printed). */}
+      <p className="printonly printplans__brand">
+        <Wordmark />
+      </p>
       <div className="noprint">
         <p className="kicker mono">{t('setup.kicker')}</p>
         <h1 className="screen__title">{t('print.title')}</h1>

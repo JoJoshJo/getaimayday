@@ -199,7 +199,7 @@ Body never below 16px. Line length capped at ~66ch.
 
 ## 6. Components
 
-**Top bar**: wordmark (life-buoy icon + "AIMayday"), nav **Home · Get ready · Incidents · Contacts · More** (Session 15: Contacts visible on every page for WCAG 3.2.6; Offline Pack, Setup, About AIMayday in a `<details>` menu that closes on page change, Escape and outside click), status chip, EN/FR toggle, theme switch (Session 17). The current page is underlined (Design v3; `aria-current="page"`).
+**Top bar**: wordmark (Session 18b: lighthouse mark + "AIMayday", "AI" in the brand colour; see Logo below), nav **Home · Get ready · Incidents · Contacts · More** (Session 15: Contacts visible on every page for WCAG 3.2.6; Offline Pack, Setup, About AIMayday in a `<details>` menu that closes on page change, Escape and outside click), status chip, EN/FR toggle, theme switch (Session 17). The current page is underlined (Design v3; `aria-current="page"`).
 
 **Theme switch (Session 17)**: Match device (default) / Light / Dark, saved on the device (`localStorage` `aimayday.theme`, absent = Match device). `public/theme.js`, an external script loaded first in every page's `<head>` (app and /welcome), sets `data-theme` on `<html>` before the first paint; the token sheet already treats `data-theme` as an override with `prefers-color-scheme` as the fallback, so no colour value changed. From 641px: a 44px round icon button after EN/FR (half circle = Match device, sun = Light, moon = Dark; label "Theme: Match device" / "Thème : comme l’appareil") opening a three-option menu (closes on pick, Escape, outside click). Up to 640px: the same options as a "Theme" group at the bottom of **More**. Below 400px the nav uses label-size text, 2px side padding and no chevron on More, and below 360px the page gutter is 12px, so all five nav items fit one row at 320px in EN and FR.
 
@@ -237,6 +237,8 @@ Body never below 16px. Line length capped at ~66ch.
 
 ---
 
+**Logo (Session 18b)**: the lighthouse, a light that keeps guiding you when everything else is dark (the app works when the internet is down). Flat shapes: tapered tower and base in `brand`, roof and gallery in `text`, one band in the page colour, lamp and two short beams in `logoBeam` (light `#a8c9c8`, dark `#e3efee`). Never orange. Drawn by `src/ui/Logo.tsx` + `src/ui/logo.css` (top bar 36 px, 32 px on phones; /welcome header and footer; Print on paper only). Wordmark: Google Sans Flex bold, "AI" in `brand`, "Mayday" in `text`. Small mark (no band) for 17 to 32 px and a pixel mark for 16 px. Source files, colours, minimum size: `/brand/README.md`. Icons from `npm run brand`. The /welcome illustration has a line lighthouse in `brand` (was a buoy).
+
 ## 7. Copy voice
 
 Plain, short, calm, imperative, sentence case. No buzzwords, no "!", no emoji, no em dashes in UI copy.
@@ -262,7 +264,7 @@ Plain, short, calm, imperative, sentence case. No buzzwords, no "!", no emoji, n
 
 - ✅ 2026-11-24 (J): `accent-text #c22a10` for small red text in Paper mode.
 - ✅ 2026-11-24 (J): do-not label "AVOID" / "À ÉVITER"; plan text unchanged.
-- Open: logo glyph (later). `public/logo.svg` is a placeholder in the palette.
+- ✅ 2026-11-29 (Session 18b): logo = the lighthouse (§6 Logo, `/brand/README.md`). `public/logo.svg` placeholder removed.
 - ✅ 2026-11-24 (architect, Session 3b): triage results are always shown as "FOUND ON SCREEN · PLEASE CONFIRM", every field editable before saving to the incident log (spec in §6; build with the incident log).
 - ✅ 2026-11-24 (architect, Session 3c): optional "Double-check with cloud AI" button on the found-on-screen panel (online only, preview first, PREFER_IN_CLOUD only after a tap). Spec in §6; SHOULD.
 - ✅ 2026-11-25 (Session 4, built): found-on-screen panel as specced, plus: "Type it in myself" while the AI reads (the user never waits); without on-device AI the same panel opens empty with a Checklist badge; the log shows each confirmed field with its status ("edited", "added by you", "removed by you"); after confirm, if the type maps to another plan, a "Start that plan" button (src/plans/route.ts).

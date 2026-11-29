@@ -11,10 +11,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   // so no injected registerSW.js.
   registerType: 'prompt',
   injectRegister: false,
-  pwaAssets: {
-    // Generates PNG icons + favicon from public/logo.svg (placeholder logo).
-    config: true,
-  },
+  // Session 18b: the lighthouse icons are made from /brand/ by `npm run brand` and committed
+  // in public/ (no generated icons at build time). The <head> links are in each HTML page.
   manifest: {
     name: 'AIMayday',
     short_name: 'AIMayday',
@@ -24,7 +22,15 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     scope: '/',
     display: 'standalone',
     background_color: tokens.color.paper.bg,
-    theme_color: tokens.color.ink.bg,
+    // The pages also carry theme-color per light/dark scheme (white / near-black).
+    theme_color: tokens.color.paper.bg,
+    // No leading slash: the plugin then sees the same files as the precache glob (a duplicate
+    // entry with another revision breaks the service worker, see workbox below).
+    icons: [
+      { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+      { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+      { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
   },
   workbox: {
     // Don't add "webmanifest" here: the plugin already precaches it, and a
@@ -34,8 +40,9 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     // Fonts: only latin + latin-ext subsets are precached (EN/FR need nothing
     // else). Other subsets are still referenced by the @font-face CSS but only
     // download if such characters ever appear. .woff (non-2) is never cached.
+    // public/og/ = share images for link previews (Session 18b): never needed offline.
     // public/lab/ = spike S2 test images for the hidden /#/lab page: never precached.
-    globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,math,symbols,canadian-aboriginal,cherokee,nushu,syriac,tifinagh,adlam,symbols2,old-permic}-*.woff2', '**/lab/**', '**/welcome/**'],
+    globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,math,symbols,canadian-aboriginal,cherokee,nushu,syriac,tifinagh,adlam,symbols2,old-permic}-*.woff2', '**/lab/**', '**/welcome/**', '**/og/**'],
     navigateFallback: '/index.html',
     // Session 15: /welcome is a separate landing page, served from the network, never the app shell.
     navigateFallbackDenylist: [/^\/welcome(\/|$)/],

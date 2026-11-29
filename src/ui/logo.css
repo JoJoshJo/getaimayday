@@ -1,0 +1,23 @@
+/* Session 18b: the lighthouse mark and wordmark (src/ui/Logo.tsx), shared by the app and /welcome. */
+.logo {
+  flex: none;
+  display: block;
+}
+.logo__tower {
+  fill: var(--color-brand);
+}
+.logo__roof {
+  fill: var(--color-text);
+}
+.logo__band {
+  fill: var(--color-bg);
+}
+.logo__beam {
+  fill: var(--color-logo-beam);
+}
+.logo__ai {
+  color: var(--color-brand);
+}
+.logo__name {
+  color: var(--color-text);
+}

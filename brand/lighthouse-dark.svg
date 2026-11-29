@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>AIMayday lighthouse, dark theme</title>
+  <path fill="#e3efee" d="M26 15 9 11v11l17-4zM38 15l17-4v11l-17-4zM26 13h12v7H26z"/>
+  <path fill="#f2f4f4" d="M23 12 32 4l9 8zM22 21h20v3H22z"/>
+  <path fill="#a8c9c8" d="M25 24h14l1.76 12H23.24zM22.35 42h19.3L44 58H20zM14 58h36v3H14z"/>
+  <path fill="#121416" d="M23.24 36h17.52l.89 6H22.35z"/>
+</svg>

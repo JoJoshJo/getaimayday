@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "oxlint",
-    "check:hosting": "node scripts/check-hosting.mjs"
+    "check:hosting": "node scripts/check-hosting.mjs",
+    "brand": "node scripts/brand-icons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/google-sans-code": "^5.3.2",

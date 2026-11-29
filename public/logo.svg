@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Placeholder mark (Session 18 palette from src/ui/tokens.ts: text #14181b, white #ffffff, powder blue #a8c9c8). Final logo later. -->
-  <rect width="512" height="512" fill="#14181b"/>
-  <rect x="96" y="120" width="40" height="272" fill="#a8c9c8"/>
-  <path d="M184 392 V120 L256 248 L328 120 V392" fill="none" stroke="#ffffff" stroke-width="44" stroke-linejoin="miter"/>
-</svg>

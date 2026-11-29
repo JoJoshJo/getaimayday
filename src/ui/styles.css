@@ -171,6 +171,12 @@ svg {
   line-height: 1;
 }
 
+/* Session 18b: the lighthouse mark next to the name (36 px; 32 px on phones). */
+.wordmark .logo {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
 .topbar__nav {
   display: flex;
   flex-wrap: wrap;
@@ -2150,6 +2156,10 @@ a.tile {
   border-left: var(--border-accent) solid var(--color-accent);
 }
 
+.printplans__brand {
+  margin: 0 0 var(--space-4);
+}
+
 .printplans__src {
   font-size: var(--type-small);
   color: var(--color-text-muted);
@@ -2324,6 +2334,10 @@ a.tile {
 @media (max-width: 640px) {
   .wordmark {
     font-size: 1.125rem;
+  }
+  .wordmark .logo {
+    width: 2rem;
+    height: 2rem;
   }
   .chip {
     padding: 0 var(--space-2);
