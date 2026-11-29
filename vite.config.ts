@@ -25,5 +25,9 @@ export default defineConfig({
   preview: { headers: prodHeaders },
   // Never inline fonts as data: URLs: the CSP font-src only allows 'self' (Session 9:
   // a tiny Google Sans subset was inlined and blocked).
-  build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') || file.endsWith('.woff') ? false : undefined) },
+  build: {
+    // Session 15: /welcome landing page (EN + FR) as its own static pages, next to the app.
+    rollupOptions: { input: { main: 'index.html', welcome: 'welcome/index.html', welcomeFr: 'welcome/fr/index.html' } },
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') || file.endsWith('.woff') ? false : undefined),
+  },
 })

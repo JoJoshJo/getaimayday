@@ -20,6 +20,8 @@ export function IncidentLog({ record, plan, extras }: { record: IncidentRecord; 
   const [note, setNote] = useState('')
   const [photoError, setPhotoError] = useState('')
   const [reading, setReading] = useState<string | null>(null)
+  // Session 15: closing asks first and says it can be undone (reopen from Past incidents).
+  const [confirmClose, setConfirmClose] = useState(false)
   const triaged = new Set(record.events.flatMap((e) => (e.kind === 'triage' ? [e.photo_id] : [])))
   const stepTitle = (id: string) => plan.steps.find((s) => s.id === id)?.title ?? id
 
@@ -139,17 +141,40 @@ export function IncidentLog({ record, plan, extras }: { record: IncidentRecord; 
       <ol className="log__list">
         {[...record.events].reverse().map((e, i) => (
           <li key={record.events.length - i} className="log__row">
-            <span className="mono log__time">{fmtTime(lang, e.at)}</span>
+            <span className="log__time">{fmtTime(lang, e.at)}</span>
             <span className="log__text">{line(e)}</span>
           </li>
         ))}
       </ol>
 
+      {confirmClose && record.status === 'open' && (
+        <div className="log__confirm" role="group" aria-labelledby="close-confirm">
+          <p id="close-confirm">{t('log.closeConfirm')}</p>
+          <div className="log__actions">
+            <button
+              type="button"
+              className="btn btn--strong"
+              onClick={() => {
+                setConfirmClose(false)
+                void store.setStatus(record.id, 'closed')
+              }}
+            >
+              {t('log.closeYes')}
+            </button>
+            <button type="button" className="btn" onClick={() => setConfirmClose(false)}>
+              {t('log.closeNo')}
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="log__actions">
         {record.status === 'open' ? (
-          <button type="button" className="btn" onClick={() => void store.setStatus(record.id, 'closed')}>
-            {t('log.close')}
-          </button>
+          !confirmClose && (
+            <button type="button" className="btn" onClick={() => setConfirmClose(true)}>
+              {t('log.close')}
+            </button>
+          )
         ) : (
           <button type="button" className="btn" onClick={() => void store.setStatus(record.id, 'open')}>
             {t('log.reopen')}

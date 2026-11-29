@@ -79,7 +79,6 @@ svg {
 
 /* Google Sans Code: times, file extensions, technical details only. */
 .code,
-.log__time,
 .stamp__time {
   font-family: var(--font-mono);
   font-variation-settings: normal;
@@ -232,14 +231,20 @@ svg {
     order: 2;
     gap: var(--space-2);
   }
+  /* Session 15: five items (Contacts added) on one row on phones; a long label wraps inside its cell. */
   .topbar__nav {
     order: 3;
     width: 100%;
+    display: grid;
+    grid-auto-flow: column;
     justify-content: space-between;
+    gap: 0;
   }
   .topbar__nav a,
   .navmore summary {
     padding: 0 var(--space-2);
+    text-align: center;
+    line-height: var(--leading-tight);
   }
   .navmore__menu {
     left: auto;
@@ -250,6 +255,7 @@ svg {
 /* ---------- Status chip ---------- */
 
 .chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -260,6 +266,13 @@ svg {
   font-weight: var(--weight-medium);
   white-space: nowrap;
   text-decoration: none;
+}
+
+/* Session 15 (2.5.8, house rule 44px): a taller invisible tap area, same look. */
+.chip::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
 }
 
 .chip--ok {
@@ -720,6 +733,13 @@ svg {
   margin-top: var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--type-small);
+}
+
+/* Session 15: the arrow-key tip only where there is a keyboard and a fine pointer. */
+@media (hover: none), (pointer: coarse) {
+  .hint--keys {
+    display: none;
+  }
 }
 
 .all-done {
@@ -1271,6 +1291,14 @@ a.tile {
   padding-top: var(--space-4);
 }
 
+/* Session 15: standalone text links get a 44px tap height (they were 22px). */
+.home__more a,
+.contacts__edit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-tap);
+}
+
 .step__extras {
   display: flex;
   flex-wrap: wrap;
@@ -1394,7 +1422,17 @@ a.tile {
 .log__time {
   color: var(--color-text-muted);
   white-space: nowrap;
-  padding-top: 0.2em;
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.15em;
+}
+
+.log__confirm {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg2);
 }
 
 .log__text {
@@ -1687,6 +1725,8 @@ a.tile {
 
 .preview__box {
   width: 100%;
+  /* Session 15: was the browser's default typewriter font (a <pre>); the exact text reads better in the body font. */
+  font-family: var(--font-body);
   max-height: 20rem;
   overflow: auto;
   margin: 0;

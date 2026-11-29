@@ -4,7 +4,7 @@ For J. Plain words, your own voice, calm. Each scene says what is on screen, wha
 
 All data on screen is fake (Sunrise Dental, Riverdale GA, 555-01xx). The "Demo data" line under the top bar stays visible in every shot. That is fine and honest.
 
-**The look (Session 9 and 10, "Warm and human"):** round Google Sans Flex font, sentence case, a calm colour and icon per incident (ransomware is navy), white step cards, a round check that turns green with a green "Logged" mark. Red-orange only on **Something's wrong** and the **Avoid** boxes. Top bar: **Home · Get ready · Incidents · More** (Contacts, Offline Pack and Setup are under **More**). Anything filmed before Session 9 shows the old look: film it again.
+**The look (Session 9 and 10, "Warm and human"):** round Google Sans Flex font, sentence case, a calm colour and icon per incident (ransomware is navy), white step cards, a round check that turns green with a green "Logged" mark. Red-orange only on **Something's wrong** and the **Avoid** boxes. Top bar: **Home · Get ready · Incidents · Contacts · More** (Offline Pack, Setup and About AIMayday are under **More**; Session 15). Anything filmed before Session 9 shows the old look: film it again.
 
 ---
 
@@ -21,7 +21,7 @@ On both, on the live site (`getaimayday.web.app`, after the J TODO deploy steps,
 2. Go to **More → Offline Pack** → build it (preview, then Send). Wait until it says English and French answers are saved (J's live build: 133 EN, 114 FR). If a part says "Busy, trying again", let it finish; if any part is listed as not built, press **Retry failed parts**. This is a real cloud build; do not fake it.
 3. Open the app once more, then turn Wi-Fi off and reload: it must open. Turn Wi-Fi back on.
 4. Have the fake ransom note ready as a photo on Machine A: `public/lab/s2-4.png` on a second screen or printed, plus a phone or webcam photo of it saved to the desktop. It says "FAKE TEST IMAGE" in the corner; keep that in.
-5. Close every incident (**Incidents** in the top bar → open each → **Close incident**) so the home screen is clean.
+5. Close every incident (**Incidents** in the top bar → open each → **Close incident** → **Yes, close it**) so the home screen is clean.
 6. Browser zoom 125 %, window about 1280 × 800, hide bookmarks bar, Do Not Disturb on.
 
 After filming: `#/demo-setup` → **Delete all local data**.

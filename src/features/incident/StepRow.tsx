@@ -34,9 +34,9 @@ export const StepRow = forwardRef<HTMLElement, Props>(function StepRow({ step, i
         <div className="step__meta mono">{t('plan.stepOf', { n: index + 1, total })}</div>
 
         <div className="step__action">
-          <h3 id={titleId} className="step__title">
+          <h2 id={titleId} className="step__title">
             {step.title}
-          </h3>
+          </h2>
         </div>
 
         {/* Session 11: a visible "Mark done" label so the round check reads as a control.

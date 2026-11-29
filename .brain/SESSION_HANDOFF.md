@@ -14,6 +14,14 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 15) UX audit fixes + /welcome landing page. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Close all AIMayday tabs and windows once**, then open https://getaimayday.web.app again.
+  4) **Review /welcome on desktop and on your phone:** https://getaimayday.web.app/welcome/ and the FR page https://getaimayday.web.app/welcome/fr/ (also try https://getaimayday.web.app/welcome without the slash: it must redirect to /welcome/). Check: the red "Something's wrong right now?" button opens the app's "What is happening?" screen (in French from the FR page), EN/FR switch, the two screenshots load, 3 → 2 → 1 columns as the window narrows, footer links (GitHub, license, ic3.gov, CISA). Make sure the GitHub repo is public before sharing the page, or the GitHub and license links will 404.
+  5) **In the app:** top bar now shows Contacts on every page; More → "About AIMayday" opens /welcome; "Close incident" asks first; log times read "3:03 PM"; the chip says "Getting ready to work offline…" then "Ready to work offline".
+  6) **Decide** the 8 items left for you in `.brain/UX_AUDIT.md` (#12 to #19); none were changed.
+  7) Optional: share preview. Paste https://getaimayday.web.app/welcome/ in a chat app to see the Open Graph card (title, description, screenshot).
 - [ ] (Session 14) Document polish. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1302,4 +1310,68 @@ Scope: back-online prompts/log builder (`src/features/online/jobs.ts`) and the d
 **Not verified here:** real flash-lite output with the new per-document logs (J TODO step 4).
 
 Committed, not pushed, not deployed.
+
+## 2026-11-28 — Session 15: UX audit for stressed non-IT users + /welcome landing page (Claude Code)
+
+Rules followed: no change to AI routing, prompts, schemas, Pack, triage or plan content. Committed, not pushed, not deployed.
+
+### Part A · Audit → `.brain/UX_AUDIT.md`
+- **Method:** `scratchpad/pw/audit15.mjs` loads the demo data and takes full-page screenshots of 14 views (Home, plan, show all steps, Ask, Contacts, Get ready, Pack, Setup, Fix-its list and guide, Past incidents, Print, More menu, Incident log with Back online). It covers EN and FR, 1440 px and 390 px touch, and measures targets under 44 px, the Contacts position, h1 and console errors. There were 0 console errors.
+  - First run gotcha: `text=/Load demo data/` clicked the heading, not the button, so the first captures had no demo data. Fixed with `main button:has-text("Load demo data")` and run again (`audit15b`, `audit15c`).
+- **Findings:** 20. 9 fixed (low risk, visual or wording), 3 pass, 8 left for J (#12 to #19, with severity and risk in the table).
+
+**Fixes (file: reason):**
+- `src/features/log/format.ts`, `IncidentLog.tsx`, `styles.css`: log times use `hour: 'numeric'` (EN "3:03 PM", FR "15:03"), the normal font and tabular numbers. `.log__time` was removed from the code-font rule.
+- `src/i18n/{en,fr}.json`: status chip says "Getting ready to work offline…" / "Ready to work offline" (FR "Préparation du mode hors ligne…" / "Prêt à fonctionner hors ligne"). Tone colours unchanged.
+- `IncidentLog.tsx` + `styles.css .log__confirm` + 3 new keys per language: "Close incident" opens a confirm ("…moves to Past incidents. Nothing is deleted, and you can reopen it at any time." · "Yes, close it" / "Keep it open"). Reopen was already there: Past incidents → incident → "Reopen incident".
+- `PlanView.tsx` (`hint--keys`) + CSS `@media (hover: none), (pointer: coarse)`: the arrow-key tip is hidden on touch screens.
+  - The rule must come after `.hint`. It was first placed before it; checked with `tipchk.mjs`: hidden on touch, shown on desktop.
+- `App.tsx`: Contacts is in the top bar on every page (WCAG 3.2.6). More now holds Offline Pack, Setup and "About AIMayday" (→ /welcome/ or /welcome/fr/).
+  - `styles.css` ≤640 px: the nav is a 5-column grid, so it stays on one row at 320/360/390 px in EN and FR, with no horizontal scroll (`navchk.mjs`).
+- `en/fr.json err.rejected`, `err.other`: each now says what to do next ("Try again, or follow the plan and call your IT contact."). Every err.* message is tested for a next step.
+- `PlanView.tsx` / `StepRow.tsx`: the plan title is the h1 and step titles are h2 (was h2/h3, so there was no h1 on the page). Same CSS classes, same look; Lighthouse heading order still 100.
+- `styles.css .preview__box`: the "exact text that will be sent" uses the body font (it was the browser's default typewriter font for `<pre>`).
+- `styles.css`: the chip gets an invisible 44 px tap area (`::after`, same look). The standalone text links "Past incidents", "All IT fix-its" and "Edit contacts" (`.contacts__edit`) get 44 px height.
+- Docs: `DESIGN.md` (top bar, the Session 15 list) and `DEMO_SCRIPT.md` (top bar, close confirm).
+
+### Part B · /welcome landing page
+- **Pages:** `welcome/index.html` (EN) and `welcome/fr/index.html` (FR). They are Vite inputs next to `index.html` (`vite.config.ts rollupOptions.input`), and the app root stays the incident screen.
+  - Each has its own `<title>`, meta description, canonical, hreflang en/fr/x-default and Open Graph + Twitter card tags. og:image is `/welcome/shots/offline-{lang}.jpg`, 1280×720.
+- **Code:** `src/welcome/entry.tsx` (tokens + Google Sans Flex, no SW registration, no Firebase), `Welcome.tsx`, `copy.ts` (EN + FR text, kept out of the app i18n bundle), `welcome.css` (tokens only).
+- **Structure, after developer.android.com/design as J asked:**
+  1. Header: logo, links (How it works, Incidents, Privacy, How the AI works), the one filled danger button "Something's wrong right now? Get help" (→ `/#/`), EN/FR.
+  2. Hero: a line SVG made here (phone checklist, life buoy, crossed signal; `currentColor`, the buoy in accentText), the H1, one sentence, "Open AIMayday" (filled) and "See how it works" (text link).
+  3. Three cards: Get ready / During an incident / Back online. Each has a lucide icon, two sentences and a verb + object link.
+  4. Two wide cards with real 16:9 app screenshots: offline plan, and the "Before anything is sent" preview.
+  5. Grid of the 5 incidents in their tints, each with a "Plan" eyebrow; the whole card is a link.
+  6. Privacy in plain words: stays on the device / sent only after a tap and preview / never sent.
+  7. Two cards: "How the AI works" and "Built on official guidance".
+  8. Footer: link columns (Product, Privacy, Open source, Report a crime: ic3.gov, cisa.gov/report), disclaimer, "Built for Firebase #BuildHybridAI 2026", EN/FR.
+  - Layout: 3 → 2 → 1 columns at 1024 / 760 px.
+- **Facts checked in code before writing:**
+  - Pack sends only `businessContext()` (type, country, staff count, email provider, important systems, backups, where backups are, contact roles), never names or numbers.
+  - Documents send the log summary, with notes only when ticked and never for the customer notice.
+  - The photo double-check sends that one image.
+  - Fix-it questions use PREFER_ON_DEVICE and can go to the cloud; a notice says so, and the page says so too.
+  - Incident-day classify, triage and ask are ONLY_ON_DEVICE. There is no account and no server database.
+  - On-device needs a supported desktop Chrome; the page says so.
+- **Screenshots:** `public/welcome/shots/{offline,documents}-{en,fr}.jpg` (52 to 110 KB). Taken by `scratchpad/pw/welshots.mjs` with the real app and demo data (the "Demo data · Sunrise Dental is a made-up business" banner is visible). The viewport is 1024×576 at 1.25× (= 1280×720), so the content fills the 16:9 frame. The page caption also says the data is made up.
+- **Service worker:** `navigateFallbackDenylist: [/^\/welcome(\/|$)/]` and `globIgnores '**/welcome/**'`. /welcome is never served the app shell and never precached; the app's offline behaviour is unchanged (`pwa.mjs` offline reload OK).
+- **Firebase:** `redirects` /welcome → /welcome/ and /welcome/fr → /welcome/fr/ (301). `vite preview` sends the slash-less URL to the SPA, so this is checked as config. CSP unchanged.
+- **Gotchas:**
+  - Importing `INCIDENTS` from `plans/schema` pulled zod into a chunk shared with the app. zod then ran its eval probe before the app's `zodConfig` (jitless), so `issues.mjs` showed 4 CSP eval violations, including on app pages. Fix: `WELCOME_INCIDENTS` in `copy.ts` with a type-only import, and a test that it equals `INCIDENTS` and that /welcome code imports no zod. 0 violations after.
+  - macOS file names are case-insensitive: renaming `main.tsx` → `welcome.tsx` overwrote `Welcome.tsx`, which was not committed yet. It was rebuilt the same session; the entry is now `entry.tsx`.
+  - French text needs a no-break space before "?" and ":" (the "?" wrapped to its own line on the phone header).
+  - EN/FR on a phone: `.w-lang { flex: none }` (FR was clipped).
+
+### Part C · Checks (final build)
+- vitest 543 (was 524; `tests/welcome.test.ts` +19: copy rules EN/FR, no invented numbers, two-sentence cards, honest AI and privacy lines, page meta/OG/hreflang, SW denylist + not precached, root untouched, accent only on the help button, the audit fixes). tsc and oxlint clean. Build with the secret guard and lab check. Anti-slop `design.test.ts` passes, and it scans `welcome.css` and `src/welcome` too.
+- Browser:
+  - `s4` 62 pass / 0 fail (close goes through the confirm); demo 0 fail; fallback 0 fail; `pwa.mjs` offline reload OK
+  - `csp.mjs` 0 violations (incl. /welcome EN and FR); `issues.mjs` 0
+  - `welcome15.mjs` 0 fail: lang, title, one h1; images load; no horizontal scroll; EN/FR both visible; columns 3/2/1; 5 cards; accent used once; targets ≥ 44 px; no console errors; the help button opens the app home in the page language; More → About; with the SW active /welcome is still the landing page; firebase redirects
+- Lighthouse desktop + mobile, EN + FR, home/plan/pack/ready/welcome: accessibility 100, best practices 100, SEO 100 on all 20.
+- Screenshots: `.brain/screens/session15/` (welcome EN/FR at 1440 full + top, 1024, 390 full + top).
+
+**Left for J (not changed, see UX_AUDIT.md #12 to #19):** source links at 28 px; Home has three ways in; the incident page does too much on one page (high risk); Back online has no suggested first document; product words need a first-use hint; "Version 1.1.0"; no read-only plan route (the /welcome cards open Print); the chip text is long on phones.
 

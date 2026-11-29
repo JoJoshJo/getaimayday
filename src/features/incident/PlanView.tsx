@@ -79,9 +79,9 @@ export function PlanView({ plan, title, kicker, doneAt, onToggle, stepExtras, in
       <header className="plan__head">
         {Icon && <Icon className="plan__icon" aria-hidden="true" strokeWidth={ICON_STROKE} />}
         <p className="kicker mono">{kicker ?? t('plan.kickerShort')}</p>
-        <h2 id="plan-title" className="plan__title">
+        <h1 id="plan-title" className="plan__title">
           {title}
-        </h2>
+        </h1>
         <Progress states={states} label={t('plan.progress', { done: doneCount, total })} />
       </header>
 
@@ -120,7 +120,7 @@ export function PlanView({ plan, title, kicker, doneAt, onToggle, stepExtras, in
         })}
       </div>
 
-      {!showAll && <p className="hint">{t('plan.keys')}</p>}
+      {!showAll && <p className="hint hint--keys">{t('plan.keys')}</p>}
       {doneCount === total && <p className="all-done">{t('plan.allDone')}</p>}
       <p className="plan__version">{t('plan.version', { version: plan.version })}</p>
     </section>

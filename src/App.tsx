@@ -30,7 +30,7 @@ const Lab = lazy(() => import('./features/lab/Lab'))
 function TopBar() {
   const connection = useConnection()
   const ready = useReadiness()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const route = useRoute()
   const more = useRef<HTMLDetailsElement>(null)
   // Close the menu when the page changes, on Escape, or on a click outside it.
@@ -54,7 +54,7 @@ function TopBar() {
     }
   }, [])
   const cur = (p: string) => (route.path === p ? 'page' : undefined)
-  const inMore = ['/contacts', '/pack', '/setup'].includes(route.path)
+  const inMore = ['/pack', '/setup'].includes(route.path)
   return (
     <header className="topbar">
       <a className="topbar__home" href="#/">
@@ -70,16 +70,15 @@ function TopBar() {
         <a href="#/incidents" aria-current={cur('/incidents')}>
           {t('nav.incidents')}
         </a>
+        {/* Session 15 (WCAG 3.2.6 Consistent Help): contacts in the same place on every page. */}
+        <a href="#/contacts" aria-current={cur('/contacts')}>
+          {t('nav.contacts')}
+        </a>
         <details className="navmore" ref={more}>
           <summary aria-current={inMore ? 'page' : undefined}>
             {t('nav.more')} <ChevronDown aria-hidden="true" size={16} strokeWidth={1.75} />
           </summary>
           <ul className="navmore__menu">
-            <li>
-              <a href="#/contacts" aria-current={cur('/contacts')}>
-                {t('nav.contacts')}
-              </a>
-            </li>
             <li>
               <a href="#/pack" aria-current={cur('/pack')}>
                 {t('nav.pack')}
@@ -89,6 +88,9 @@ function TopBar() {
               <a href="#/setup" aria-current={cur('/setup')}>
                 {t('nav.setup')}
               </a>
+            </li>
+            <li>
+              <a href={lang === 'fr' ? '/welcome/fr/' : '/welcome/'}>{t('nav.about')}</a>
             </li>
           </ul>
         </details>

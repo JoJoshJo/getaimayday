@@ -13,7 +13,7 @@ export function ContactsScreen() {
         {t('contacts.title')}
       </h1>
       <ContactsCard contacts={contacts} />
-      <p>
+      <p className="contacts__edit">
         <a href="#/setup">{t('contacts.edit')}</a>
       </p>
     </section>

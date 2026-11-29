@@ -134,7 +134,7 @@ Body never below 16px. Line length capped at ~66ch.
 
 ## 6. Components
 
-**Top bar**: wordmark (life-buoy icon + "AIMayday"), nav **Home · Get ready · Incidents · More** (Contacts, Offline Pack, Setup in a `<details>` menu that closes on page change, Escape and outside click), status chip, EN/FR toggle. The current page has a soft `bg2` background (`aria-current="page"`).
+**Top bar**: wordmark (life-buoy icon + "AIMayday"), nav **Home · Get ready · Incidents · Contacts · More** (Session 15: Contacts visible on every page for WCAG 3.2.6; Offline Pack, Setup, About AIMayday in a `<details>` menu that closes on page change, Escape and outside click), status chip, EN/FR toggle. The current page has a soft `bg2` background (`aria-current="page"`).
 
 **Status chip**: soft pill, `ok` on `okBg` (Offline ready / Offline) or `warn` on `warnBg` (Preparing, Get ready · 3/5). Links to Get ready.
 
@@ -207,3 +207,6 @@ Plain, short, calm, imperative, sentence case. No buzzwords, no "!", no emoji, n
 - ✅ 2026-11-26 (Session 11, J's live review): progress "0 of 16 done" with the current step outlined, never filled; visible "Mark done" label; disabled buttons look unavailable, not outlined; no underline on button hover; no version in the plan header; Home: no gap under "Something's wrong", full-width button on phones, two columns from 1024px; open incident card in its incident's tint. The "pink ransomware" seen live was a cached Session 9 build (see SESSION_HANDOFF Session 11), not the tokens.
 - ✅ 2026-11-26 (Session 12): "New version ready" banner (prompt, never auto-reload); French plurals through `Intl.PluralRules` with a `{n|one|other}` token in messages.
 - ✅ 2026-11-26 (Session 14): back-online documents show only the latest version of each type at full size, with Copy and Print; older versions fold under it in a closed `<details>` "Earlier versions (n)" / "Versions précédentes (n)", each with its date and time, muted small text, no buttons, hidden on paper. The customer notice shows a short line instead of the "Include my notes" box.
+- ✅ 2026-11-28 (Session 15, UX audit, see .brain/UX_AUDIT.md): log times in the body font without a leading zero; status chip in plain words ("Getting ready to work offline…", "Ready to work offline"); "Close incident" asks first and says it can be reopened; arrow-key tip hidden on touch; Contacts in the top bar (phones: the five items share one row as a grid); plan title is the page h1; preview text in the body font; 44 px tap areas on the chip and standalone text links.
+- ✅ 2026-11-28 (Session 15): /welcome landing page (EN /welcome/, FR /welcome/fr/), separate from the app. Structure after developer.android.com/design, our look: header links + one danger button "Something's wrong right now?" (the only accent use on the page), a line illustration (SVG, currentColor, the buoy in accentText), three cards, two wide cards with real 16:9 app screenshots (demo data), incident grid in the incident tints, two guide cards, link-column footer. 3 → 2 → 1 columns at 1024 / 760 px. Not precached, never served the app shell.
+
