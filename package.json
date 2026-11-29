@@ -12,7 +12,8 @@
     "build": "tsc -b && vite build && node scripts/check-no-secrets.mjs && node scripts/check-lab-samples.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "check:hosting": "node scripts/check-hosting.mjs"
   },
   "dependencies": {
     "@fontsource-variable/google-sans-code": "^5.3.2",

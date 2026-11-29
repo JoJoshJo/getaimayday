@@ -52,3 +52,25 @@ describe('other headers', () => {
     expect(sw.headers.find((h: { key: string }) => h.key === 'Cache-Control').value).toMatch(/no-cache/)
   })
 })
+
+/**
+ * Session 15b: a redirect "/welcome" → "/welcome/" looped on the live site, because Hosting
+ * matches a source with or without its trailing slash, so "/welcome/" redirected to itself.
+ * /welcome/ is served by Hosting's own directory handling (welcome/index.html); no custom
+ * redirects. The real URLs are checked against the emulator by scripts/check-hosting.mjs.
+ */
+describe('hosting URLs (Session 15b)', () => {
+  const strip = (s: string) => s.replace(/\/+$/, '') || '/'
+  it('no redirect can send a URL to itself (Hosting ignores the trailing slash when matching)', () => {
+    for (const r of fb.hosting.redirects ?? []) expect(strip(r.destination)).not.toBe(strip(r.source))
+  })
+  it('/welcome needs no custom redirect, and trailingSlash is left unset', () => {
+    expect(JSON.stringify(fb.hosting.redirects ?? [])).not.toMatch(/welcome/)
+    expect(fb.hosting.trailingSlash).toBeUndefined()
+  })
+  it('the hosting check script covers the landing pages and the app', () => {
+    const s = readFileSync(join(__dirname, '..', 'scripts', 'check-hosting.mjs'), 'utf8')
+    for (const p of ["'/'", "'/welcome'", "'/welcome/'", "'/welcome/fr'", "'/welcome/fr/'"]) expect(s).toContain(`path: ${p}`)
+    expect(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')).toMatch(/"check:hosting": "node scripts\/check-hosting\.mjs"/)
+  })
+})

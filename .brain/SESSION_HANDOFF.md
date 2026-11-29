@@ -14,6 +14,14 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 15b) /welcome redirect loop fixed in firebase.json. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Test in a new Incognito window:** https://getaimayday.web.app/welcome/ , https://getaimayday.web.app/welcome (no slash), https://getaimayday.web.app/welcome/fr/ . All three must open the landing page.
+     - Why Incognito: the broken deploy sent a **301** from /welcome/ to itself, and Chrome caches 301s. Your normal window may keep looping after the deploy.
+     - To clear it there: Chrome Settings → Privacy → Delete browsing data → "Cached images and files". Or open DevTools, tick Network → "Disable cache", and reload once.
+     - The new config sends no redirect for /welcome, so nothing new gets cached.
+  4) Optional: `npm run build && npm run check:hosting` runs the same URL check against the Firebase emulator before any deploy.
 - [ ] (Session 15) UX audit fixes + /welcome landing page. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -1375,3 +1383,51 @@ Rules followed: no change to AI routing, prompts, schemas, Pack, triage or plan 
 
 **Left for J (not changed, see UX_AUDIT.md #12 to #19):** source links at 28 px; Home has three ways in; the incident page does too much on one page (high risk); Back online has no suggested first document; product words need a first-use hint; "Version 1.1.0"; no read-only plan route (the /welcome cards open Print); the chip text is long on phones.
 
+
+
+## 2026-11-29 — Session 15b: /welcome redirect loop on the live site (Claude Code)
+
+**Symptom:** after deploying 8e38e47, https://getaimayday.web.app/welcome/ showed ERR_TOO_MANY_REDIRECTS. The app at / worked.
+
+**Reproduced in the Firebase Hosting emulator, not Vite preview.**
+- Command: `npx firebase-tools emulators:start --only hosting`. It ran on port 5002, because 5000 is taken by macOS and answers 403.
+- curl with the Session 15 config:
+  - `/welcome` → 301 → `/welcome/`
+  - `/welcome/` → 301 → `/welcome/` (itself)
+  - `/welcome/fr/` → 301 → `/welcome/fr/` (itself)
+  - `/` → 200
+
+**Cause:** Firebase Hosting matches a redirect `source` with or without a trailing slash.
+- So the Session 15 rule `{ "source": "/welcome", "destination": "/welcome/" }` also matched `/welcome/` and sent it to itself, forever. The same happened for `/welcome/fr`.
+- It was not cleanUrls or the SPA rewrite. Hosting serves real files before rewrites, so `**` → /index.html never caught /welcome.
+- Session 15 checked this only as config, because Vite preview does not apply firebase.json. That is how it got through.
+
+**Fix (firebase.json only):** removed the two custom redirects. trailingSlash is still unset and cleanUrls is still true. Hosting's default directory handling now serves `dist/welcome/index.html` and `dist/welcome/fr/index.html`. Headers, CSP and rewrites are unchanged.
+
+**curl results after the fix (emulator):**
+- `/welcome` → 200, landing page EN, 0 redirects. It is served directly, which is safe because every asset path on the page is absolute (`/assets/…`, `/welcome/shots/…`). The canonical tag points to /welcome/.
+- `/welcome/` → 200 EN
+- `/welcome/fr` → 200 FR
+- `/welcome/fr/` → 200 FR
+- `/welcome/shots/offline-en.jpg` → 200 image/jpeg
+- `/` → 200 app
+- `/pack` → 200 app (the SPA rewrite still works; hash routes such as /#/lab are served by /)
+- `/welcome/index.html` → 301 → /welcome (cleanUrls, one hop, fine)
+
+**Guard so it can't happen again:**
+- `scripts/check-hosting.mjs` (`npm run check:hosting`, after `npm run build`):
+  - starts the Hosting emulator on dist/ (or takes a running emulator URL)
+  - follows redirects one hop at a time and fails on a self-redirect, on more than 1 redirect, or on the wrong `<title>`
+  - checks /, /welcome, /welcome/, /welcome/fr, /welcome/fr/ and /pack
+  - I ran it on the old config: 4 FAIL with "LOOP". On the fix: all pass.
+- `tests/headers.test.ts` (+3):
+  - no redirect may point to its own source once trailing slashes are stripped
+  - no /welcome redirect, and trailingSlash unset
+  - the check script covers the five URLs and is in package.json
+
+**Checks:** vitest 546 (was 543), tsc, oxlint clean.
+
+**301 note:** the broken deploy sent 301s, which browsers cache. After the new deploy J should test in Incognito or clear the cache (J TODO). The fixed config sends no /welcome redirect at all.
+
+**Seen, not changed:** /welcome/ has no Cache-Control header. The `**/*.@(html|webmanifest)` rule does not match the clean URL, and only `/` has its own no-cache rule, so Hosting's default browser cache (up to 1 h) applies to the landing page. This is harmless, but a later content update could show up to an hour late. A `"/welcome/**"` no-cache header would fix it. It was left out because this session was the loop fix only.
+\n
