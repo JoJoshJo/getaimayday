@@ -161,3 +161,23 @@ dev-dist
 
 # e2e screenshots (scratch)
 shots4/
+
+# Session 26 (security review): never commit these either.
+.DS_Store
+.runtimeconfig.json
+firebase-debug.log*
+ui-debug.log*
+database-debug.log*
+firestore-debug.log*
+pubsub-debug.log*
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.p12
+*.key
+.claude/settings.local.json
+lighthouse-report*.html
+lighthouse-report*.json
+playwright-report/
+test-results/

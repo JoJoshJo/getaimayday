@@ -14,6 +14,14 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 26) Security review before the repo is public. Nothing to revoke: no secret was ever committed. Do these in order (details and exact clicks in the Session 26 entry at the bottom):
+  1) **App Check enforcement ON** for Firebase AI Logic (most important: without it anyone can use the public key to call Gemini).
+  2) **Restrict the browser API key** (websites + APIs).
+  3) **Firestore / Storage / Realtime Database:** confirm none exist, or lock their rules.
+  4) **Billing:** confirm the plan and set a budget alert.
+  5) **GitHub:** secret scanning, push protection, Dependabot alerts.
+  6) **After judging:** delete the App Check debug token.
+  7) **Push + deploy** (Sessions 23 to 26): `cd ~/Desktop/getaimayday && git push origin main` then `npm run build && npx firebase-tools deploy --only hosting`
 - [ ] (Session 25, final) Full-screen hero, small EN · FR on phones, language and UX review. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends Sessions 23 and 24).
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -254,7 +262,7 @@ The build must end with "Secret check: no App Check debug token". Then open http
 ## 2026-11-24 — Session 2: design system + anti-slop pass (Claude Code)
 
 ### Step 0 — Session start
-- `pwd && git remote -v` → `/Users/joshlawson/Desktop/getaimayday`, origin `github.com/JoJoshJo/getaimayday` ✔
+- `pwd && git remote -v` → `~/Desktop/getaimayday`, origin `github.com/JoJoshJo/getaimayday` ✔
 - `git pull --ff-only origin main` → already up to date at `8be62f1`.
 - Re-read MASTER.md §0.
 
@@ -456,7 +464,7 @@ npm run preview                            # open http://localhost:4173/#/styleg
 ## 2026-11-24 — Session 3b: score spikes S1 + S2, harden triage, warm-up (Claude Code)
 
 ### Step 0 — Start
-- `pwd && git remote -v` → `/Users/joshlawson/Desktop/getaimayday`, `github.com/JoJoshJo/getaimayday`. `git pull` → up to date (`760eb93`).
+- `pwd && git remote -v` → `~/Desktop/getaimayday`, `github.com/JoJoshJo/getaimayday`. `git pull` → up to date (`760eb93`).
 - The first version of the prompt had a placeholder instead of J's table. Claude asked for it instead of inventing results (rule: no fake values).
 
 ### Step 1 — J's raw results (pasted from the lab's "Copy results as Markdown")
@@ -520,7 +528,7 @@ M2 8 GB Mac, Chrome 158, `npm run dev`, App Check debug token, Remote Config fet
 - `.env.example`: the comment wrongly said "localhost allowed for dev". Now: domains are the three production ones; localhost is NOT on the key, on purpose; local dev uses the App Check debug token. (SPIKES.md §0.1 was already corrected in step 2.)
 
 ### Step 6 — S2 re-run in headless Chrome (fallback paths; no Nano in headless)
-- Script (scratch, not committed): `…/scratchpad/pw/s2check.mjs <repo>` → `vite preview` on 4177, real headless Chrome via playwright-core. Commands: `npm run build && node …/pw/s2check.mjs /Users/joshlawson/Desktop/getaimayday`.
+- Script (scratch, not committed): `…/scratchpad/pw/s2check.mjs <repo>` → `vite preview` on 4177, real headless Chrome via playwright-core. Commands: `npm run build && node …/pw/s2check.mjs ~/Desktop/getaimayday`.
 - A, headless as-is (`LanguageModel` exists, availability `unavailable`): warm-up **skipped** ("Prompt API: unavailable"); all 5 samples `only_on_device` → `CHECKLIST`, data `null`, `AI/api-not-enabled`; all 5 `prefer_on_device` → `CHECKLIST`, `[401] Firebase App Check token is invalid` (expected: production build, no debug token, localhost not on the reCAPTCHA key). Markdown export has the Warm-up line + new columns.
 - B, fake Prompt API `downloadable`: warm-up **skipped**, `create()` calls = **0** (no download started).
 - C, fake `available` with a throwing `create()`: warm-up tried once through the SDK (`create()` = 1), reported **failed**, console warning, page still usable; "Warm up now" works.
@@ -561,7 +569,7 @@ M2 8 GB Mac, Chrome 158, `npm run dev`, App Check debug token, Remote Config fet
 ## 2026-11-24 — Session 3c: fix triage accuracy (S2) (Claude Code)
 
 ### Step 0 — Start
-- `pwd && git remote -v` → `/Users/joshlawson/Desktop/getaimayday`, `github.com/JoJoshJo/getaimayday`. `git pull` → up to date (`ccd8996`).
+- `pwd && git remote -v` → `~/Desktop/getaimayday`, `github.com/JoJoshJo/getaimayday`. `git pull` → up to date (`ccd8996`).
 - Problem (S2, Session 3b): sample 4 invented group "CRYPTO" (from ".crypt7") and lost the wallet id; sample 5 (tech-support call scam) came back as ransomware with an invented currency USD.
 
 ### Step 1 — Docs check before touching the schema (rule 6)
@@ -633,7 +641,7 @@ M2 8 GB Mac, Chrome 158, `npm run dev`, App Check debug token, Remote Config fet
 Brief: build MUST 1–9, then SHOULD 10–14, NICE 15–17, deploy prep, README; after each feature tests + lint + build + offline + design test pass, commit, push, handoff entry. Blocked items go to the J TODO list at the top of this file.
 
 ### Step 0 — Start
-- `pwd && git remote -v` → `/Users/joshlawson/Desktop/getaimayday`, `github.com/JoJoshJo/getaimayday`. `git pull` → up to date (`22ebd24`).
+- `pwd && git remote -v` → `~/Desktop/getaimayday`, `github.com/JoJoshJo/getaimayday`. `git pull` → up to date (`22ebd24`).
 - Read MASTER §5–9, DESIGN.md, SPIKES.md, last handoff entries, the app shell, plan view, i18n, styles, design test.
 - New deps (exact versions): `dexie@4.4.7`, `dexie-react-hooks@4.4.0`, `minisearch@7.2.0` (search library, not an AI model); dev: `fake-indexeddb@6.2.8` (IndexedDB in vitest). `npm install` reports audit warnings from existing dev deps; not touched (out of scope).
 - New e2e/offline script (scratch, not committed): `…/scratchpad/pw/s4.mjs <repo> [shotsDir]`, env `BLOCKS=home,…` picks the checks, `SHOTS='[[name,url,w,h,scheme]]'` takes screenshots. It loads the built app once online (service worker), then runs every check **offline** in real headless Chrome. Replaces `session3.mjs`, which expected the plan on the home page.
@@ -810,7 +818,7 @@ Report back: what failed, any wording that sounds wrong, Nano yes/no on your mac
 Brief (architect, via J): CSP + security headers; demo setup route with reset; NICE fix-it library (EN + FR); judge path check without Nano; `.brain/DEMO_SCRIPT.md` (2:45 shot list); final handoff. Work autonomously, commit after each item with tests, lint, build, offline check and anti-slop test passing.
 
 ### Step 0
-- `pwd && git remote -v` → `/Users/joshlawson/Desktop/getaimayday`, origin `github.com/JoJoshJo/getaimayday`. `git pull` → already at `205d813`.
+- `pwd && git remote -v` → `~/Desktop/getaimayday`, origin `github.com/JoJoshJo/getaimayday`. `git pull` → already at `205d813`.
 - Scope cut by the architect: cloud sync and custom plan builder are **post-hackathon**. The brief calls them NICE 16/17 (Session 4 numbering); in MASTER §6 they are items 19 and 20, now struck through and marked "Post-hackathon". The fix-it library is MASTER item 18 (brief: NICE 15).
 - Commit: `7511e2a`.
 
@@ -2008,7 +2016,7 @@ J wanted the 21st.dev "Breath Bloom": six petals breathing in, hold and out; the
 
 **Brief (J):** make the /welcome hero a full-width dark band (#121416, both themes, ≥ 85vh) with the bloom filling it behind the text; dark petals, glow ~0.3; light text over a soft dark fade that keeps AA at every frame; phones ≥ 80vh, bloom behind, text bottom-left, scrolling works; reduced motion still. Orange (#f45b0b) as an accent on /welcome only: the 01/02/03, one headline phrase, bars above section titles; on white only large text or shapes. App keeps orange for danger only. Visual only, /welcome only. Commit, no push or deploy.
 
-**Start:** `pwd && git remote -v` → `/Users/joshlawson/Desktop/getaimayday`, origin JoJoshJo/getaimayday. Read MASTER.md and this file.
+**Start:** `pwd && git remote -v` → `~/Desktop/getaimayday`, origin JoJoshJo/getaimayday. Read MASTER.md and this file.
 
 **Decisions**
 1. **Header: part of the dark band.** The header and hero are wrapped in `data-theme="dark"` (`.w-band`), so the ink tokens apply inside in both themes: light logo and links, the orange "Something's wrong right now?" button (dark text, 5.40:1), EN/FR. The rule under the header is removed inside the band so it reads as one piece. Only these two elements are forced dark (tested: exactly two `data-theme="dark"` in Welcome.tsx).
@@ -2093,7 +2101,7 @@ J wanted the 21st.dev "Breath Bloom": six petals breathing in, hold and out; the
 
 **Brief (J):** `/` shows the welcome page, and the app moves to its own path with its hash routes. Old `/#/…` links forward to the app. The logo goes to the welcome page and "Home" stays the app Home. The welcome page shows an open-incident line. The installed PWA opens the app. The welcome page works offline. Every path reference is updated. Hero: the bloom sits in the exact centre, the text moves to the lower-left, and the phone header is compact (menu button) so "Open AIMayday" shows at 390×844 without scrolling. J is unavailable: plan first (below), pick the safest option, report why.
 
-**Start:** `pwd && git remote -v` → `/Users/joshlawson/Desktop/getaimayday`, origin JoJoshJo/getaimayday.
+**Start:** `pwd && git remote -v` → `~/Desktop/getaimayday`, origin JoJoshJo/getaimayday.
 
 ### Investigation (before any code change)
 - **Pages (Vite multi-page):** `index.html` is the app (React, hash router `src/app/router.ts`: `#/`, `#/incident/<id>`, `#/lab`, `#/demo-setup`, …); `welcome/index.html` and `welcome/fr/index.html` hold the landing page (`src/welcome/entry.tsx`).
@@ -2261,4 +2269,98 @@ The header links were all same-page anchors; nothing led into the app.
 Tests updated: `tests/design.test.ts` (hero now fills the screen; band has `ref`; one pinned "Offline Pack" string). Screenshots: `.brain/screens/session25/`.
 
 **Checks (Session 25):** vitest 661, tsc, lint (exit 0), build + secret guard, hosting 11 paths pass. Offline: pwa (offline reload of /app/ works, installable), front22 0 fails (welcome / and /fr/ offline), fallback OK. CSP 0 violations, DevTools Issues 0. s25 0 fails (full-screen band at 6 sizes × EN/FR × light/dark, small switch, app top bar one row 320 to 390). header24, hero22, contrast22 (all 144 readings pass), welcome15, theme17, logo18b all 0 fails; s4 62 pass, demo OK. Old scripts updated for the new switch class (`.langswitch`) and no version numbers. Lighthouse accessibility 100 on / and /app/, EN and FR, desktop and mobile; performance / 100, /app/ 99 desktop and 87 mobile (94 before; local runs vary, nothing in the app's load path changed apart from the switch).
+
+---
+
+## Session 26 (2026-11-30): security review before the repo is public
+
+Rules for this session: no history rewrite, no deletions, no key rotation, no console changes. Safe fixes only; console and GitHub steps listed for J.
+
+### What was checked and how
+- **Full git history, every branch** (66 commits, main + origin/main): `gitleaks detect --log-opts="--all" --redact` (gitleaks 8.30.1). 1 finding: the Firebase web `apiKey` in `src/ai/firebase.ts` (public by design). Plus regex over `git log -p --all` for private keys, service-account JSON, client secrets, GitHub/OpenAI/Slack/AWS tokens and passwords: none. Only one distinct `AIza…` key ever (the web config one).
+- **The App Check debug token value** (read from `.env.local`, never printed): 0 matches in history, 0 in `dist/`, 0 in the working tree outside `.env.local`.
+- **Files that must never be committed**, searched in every commit's file list: `.env.local` / `.env*` (only `.env.example`, empty values in every version), `firebase-debug.log`, `ui-debug.log`, `.firebase/`, `.runtimeconfig.json`, service-account files, `.claude/settings.local.json`, Lighthouse/Playwright reports, `node_modules`: none ever committed. `.claude/launch.json` is committed: only the dev/preview commands, harmless.
+- **dist/**: no source maps, no local paths, no `.env` values, no debug token. The only "debug token" text is the Firebase SDK's own variable name. The build's secret guard (`scripts/check-no-secrets.mjs`) passes.
+- **.brain/ and README**: all emails are fake (`*.example`, `*.invalid`); phone numbers are all 555 demo numbers. The 8 lines with the full home path in this file were changed to `~/`. Screenshots: 387 images, all scripted headless-Chrome captures of the page only (sizes match the test viewports; spot-checked the odd sizes): no browser frame, tabs, desktop or profile. Data shown is the fake Sunrise Dental demo.
+- **App**: no `dangerouslySetInnerHTML`, `innerHTML`, `insertAdjacentHTML`, `document.write` or `eval` anywhere in `src`. All AI and user text is rendered by React as plain text. AI-built Pack links must be `https` (zod schema `src/pack/schema.ts`), so a `javascript:` link from the model is rejected; the CSP (no `unsafe-inline`) would also block it. The lab page (`/app/#/lab`) shows only status labels (network, Chrome version, App Check mode, Remote Config model name, on-device availability): nothing secret. Its cloud calls use the same `ai` instance as the app, which is created after App Check is initialised, so they carry the App Check token.
+
+### Findings
+
+| Area | Finding | Severity | Fixed or J action |
+|---|---|---|---|
+| Git history | Firebase web config (`apiKey AIza…`, appId, projectId, messagingSenderId) | None (public by design) | Expected. Protected by App Check + key restrictions (J steps 1, 2) |
+| Git history | reCAPTCHA Enterprise site key | None (public by design) | Never committed; built into `dist/` from `.env.local`, as intended |
+| Git history | App Check debug token | None | Never committed, not in `dist/`. Delete it after judging (J step 6) |
+| Git history | Other secrets (private keys, service accounts, tokens, passwords) | None | Nothing found |
+| Git history | Full home path `/Users/<name>/Desktop/getaimayday` in old commits of SESSION_HANDOFF.md | Low (shows the Mac username) | Redacted in the current file. Left in history (no rewrite); acceptable, the username is already the public GitHub handle area |
+| .gitignore | Missing: `.DS_Store`, `.runtimeconfig.json`, explicit `firebase-debug.log*`/`ui-debug.log*`, service-account JSON, `*.pem/*.p12/*.key`, `.claude/settings.local.json`, Lighthouse and Playwright reports | Low (none were committed) | Fixed: added |
+| Build output | No source maps, local paths, env values or debug token | None | Checked |
+| .brain/ and README | Fake emails and 555 numbers only; no notes about people | None | Keep |
+| .brain/ | 8 home paths | Low | Fixed (`~/`) |
+| Screenshots | Page-only captures, fake data | None | Keep |
+| App | HTML rendering of AI or user text | None | Checked; new test fails if `innerHTML`-style APIs ever appear in `src` |
+| App | AI links | None | `https` only (schema) + CSP |
+| Headers | CSP (frame-ancestors 'none', object-src 'none', no unsafe-inline), nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options DENY, COOP, HSTS | None | Already present |
+| Headers | HSTS without `includeSubDomains`; no `X-Permitted-Cross-Domain-Policies` | Low | Fixed: both added; new test pins the full header set |
+| Headers | No `Cross-Origin-Resource-Policy` | Low | Listed: `same-origin` could stop social sites showing the share image; not worth the risk today |
+| Lab page | Public, shows status only | None | Checked |
+| npm audit (production) | 4 high: `@grpc/grpc-js` ≤1.13.5 under `@firebase/firestore` (Node-only code; the app never imports Firestore; grpc is not in `dist/`) | Low in practice | Fixed: `overrides: { "@grpc/grpc-js": "^1.14.7" }` in package.json; `npm audit --omit=dev` now 0 |
+| npm audit (dev tools) | 4 moderate: glob / minimatch in build tools | Low (build time only, not shipped) | Listed: the only fix is `--force` with breaking changes |
+| French print | ":" with no space on printed contacts (role and IC3 lines) | Low | Fixed (`t('colon')`) |
+| Console | App Check enforcement, key restrictions, databases, billing | Unknown from code | J steps 1 to 4 |
+| GitHub | Secret scanning, push protection, Dependabot | Unknown | J step 5. LICENSE present (Apache-2.0) |
+
+### J: exact console steps (one at a time)
+
+**1. App Check enforcement for Firebase AI Logic**
+1. Open https://console.firebase.google.com/ and choose the **getaimayday** project.
+2. Left menu: **Security** → **App Check** (older consoles: Build → App Check).
+3. Open the **APIs** tab.
+4. Find **Firebase AI Logic API** (it may be listed as "Vertex AI in Firebase" / "Firebase AI Logic").
+5. If the status says **Monitoring** or **Unenforced**: click it, then **Enforce**, then confirm.
+6. Wait about 15 minutes, open https://getaimayday.web.app/app/ in Incognito, describe an incident while online and check the cloud answer still works. On `/app/#/lab` the App Check row should say `recaptcha-enterprise`.
+
+**2. Restrict the browser API key**
+1. Open https://console.cloud.google.com/apis/credentials and pick the **getaimayday** project at the top.
+2. Under **API keys**, click the **Browser key (auto created by Firebase)**. Its value starts with the same `AIza…` as `src/ai/firebase.ts`.
+3. **Application restrictions:** choose **Websites**. Add:
+   - `https://getaimayday.web.app/*`
+   - `https://getaimayday.firebaseapp.com/*`
+   - only if you still run it locally: `http://localhost:5173/*` and `http://localhost:4173/*`
+4. **API restrictions:** choose **Restrict key** and tick only:
+   - Firebase AI Logic API (`firebasevertexai.googleapis.com`)
+   - Firebase App Check API
+   - Firebase Installations API
+   - Firebase Remote Config API (and "Firebase Remote Config Realtime API" if listed)
+   - reCAPTCHA Enterprise API (only if it appears in the list; App Check calls it server side)
+5. Click **Save**. Wait 5 minutes, then repeat the Incognito test from step 1.6. If the cloud answer fails, add back the API named in the browser console error.
+
+**3. Firestore, Storage, Realtime Database**
+1. In the Firebase console, open **Firestore Database**, **Storage** and **Realtime Database** one at a time.
+2. If a page says "Get started" / "Create database", nothing exists: do nothing.
+3. If one exists, open its **Rules** tab, replace the rules with deny-all and click **Publish**:
+   - Firestore: `rules_version = '2'; service cloud.firestore { match /databases/{database}/documents { match /{document=**} { allow read, write: if false; } } }`
+   - Storage: `rules_version = '2'; service firebase.storage { match /b/{bucket}/o { match /{allPaths=**} { allow read, write: if false; } } }`
+   - Realtime Database: `{ "rules": { ".read": false, ".write": false } }`
+
+**4. Billing**
+1. In the Firebase console, click the gear → **Usage and billing** → **Details & settings**. It shows **Spark** (free, no card) or **Blaze**.
+2. If it says **Blaze**: open https://console.cloud.google.com/billing → **Budgets & alerts** → **Create budget**, set a small amount (for example 10 USD) with email alerts at 50%, 90% and 100%. Moving back to Spark may stop the Gemini cloud calls, so only do that after judging.
+
+**5. GitHub (https://github.com/JoJoshJo/getaimayday)**
+1. **Settings** → **Code security** (or "Code security and analysis").
+2. Turn on **Dependabot alerts** (and Dependabot security updates if you want automatic fix PRs).
+3. Turn on **Secret scanning** and **Push protection** (free for public repos).
+4. On the repo home page, the About box should show **Apache-2.0 license** (the `LICENSE` file is there).
+
+**6. After judging: delete the App Check debug token**
+1. Firebase console → **Security** → **App Check** → **Apps** tab.
+2. On the web app row, click **⋮** → **Manage debug tokens**.
+3. Delete the token, then also clear `VITE_APPCHECK_DEBUG_TOKEN` in your local `.env.local`.
+
+### Files changed
+`.gitignore`, `firebase.json` (HSTS includeSubDomains, X-Permitted-Cross-Domain-Policies), `package.json` + `package-lock.json` (grpc override), `src/features/contacts/ContactsCard.tsx` (French colon on paper), `tests/headers.test.ts` (header set + no-HTML-rendering tests), this file (home paths redacted).
+
+### Checks
+vitest 663 (2 new), tsc, lint, build with secret guard, hosting check all pass. CSP browser check: no violations, incl. Firebase + App Check + Remote Config; DevTools Issues 0. `npm audit --omit=dev`: 0.
 

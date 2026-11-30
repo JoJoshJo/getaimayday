@@ -83,3 +83,29 @@ describe('hosting URLs (Session 15b)', () => {
     expect(readFileSync(join(__dirname, '..', 'package.json'), 'utf8')).toMatch(/"check:hosting": "node scripts\/check-hosting\.mjs"/)
   })
 })
+
+// Session 26 (security review): every page gets the full set of security headers.
+describe('Session 26: security headers on every page', () => {
+  const fb = JSON.parse(readFileSync(join(__dirname, '..', 'firebase.json'), 'utf8'))
+  const all = fb.hosting.headers.find((h: { source: string }) => h.source === '**').headers as { key: string; value: string }[]
+  const get = (k: string) => all.find((h) => h.key === k)?.value
+  it('CSP, HSTS, nosniff, referrer, permissions, framing', () => {
+    expect(get('Content-Security-Policy')).toMatch(/frame-ancestors 'none'/)
+    expect(get('Content-Security-Policy')).toMatch(/object-src 'none'/)
+    expect(get('Content-Security-Policy')).not.toMatch(/unsafe-inline|unsafe-eval/)
+    expect(get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains')
+    expect(get('X-Content-Type-Options')).toBe('nosniff')
+    expect(get('Referrer-Policy')).toBe('strict-origin-when-cross-origin')
+    expect(get('Permissions-Policy')).toMatch(/camera=\(\), microphone=\(\), geolocation=\(\)/)
+    expect(get('X-Frame-Options')).toBe('DENY')
+    expect(get('X-Permitted-Cross-Domain-Policies')).toBe('none')
+  })
+})
+
+describe('Session 26: AI and user text is never rendered as HTML', () => {
+  it('no dangerouslySetInnerHTML / innerHTML / insertAdjacentHTML / document.write in src', () => {
+    const { execSync } = require('node:child_process') as typeof import('node:child_process')
+    const hits = execSync('git grep -nE "dangerouslySetInnerHTML|\\.innerHTML|\\.outerHTML|insertAdjacentHTML|document\\.write" -- src || true', { cwd: join(__dirname, '..') }).toString().trim()
+    expect(hits).toBe('')
+  })
+})
