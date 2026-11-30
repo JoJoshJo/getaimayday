@@ -211,7 +211,7 @@ describe('Session 16 (Design v3: Flat): one plain background, tints only on icon
     expect(rule('.btn--strong:not(:disabled)')).toMatch(/background: var\(--color-primary\)/)
   })
   it('the pill radius is only used on buttons, pills and toggles', () => {
-    const bad = allRules.filter((r) => /--radius-pill/.test(r.body) && !/btn|check$|toggle|chip|badge|ready__state|openinc__go|w-help|w-lang|w-link/.test(r.sel)).map((r) => r.sel)
+    const bad = allRules.filter((r) => /--radius-pill/.test(r.body) && !/btn|check$|toggle|chip|badge|ready__state|openinc__go|w-help|w-open|w-lang|w-link/.test(r.sel)).map((r) => r.sel)
     expect(bad).toEqual([])
   })
   for (const theme of ['paper', 'ink'] as const)

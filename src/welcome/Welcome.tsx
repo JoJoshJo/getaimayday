@@ -92,12 +92,23 @@ export function Welcome({ lang }: { lang: WLang }) {
               {c.menu}
             </button>
             <nav id="w-nav" className="w-nav" data-open={menu || undefined} aria-label={c.nav.label} onClick={() => setMenu(false)}>
+              {/* Session 24: on phones "Open app" is the first item of the Menu list. */}
+              <a className="w-nav__open" href="/app/" onClick={toApp}>
+                {c.openApp}
+              </a>
               <a href="#how">{c.nav.how}</a>
-              <a href="#incidents">{c.nav.incidents}</a>
+              {/* Session 24: not in the one-row desktop header (French did not fit at 1280px); still in the Menu list. */}
+              <a className="w-nav__menuonly" href="#incidents">
+                {c.nav.incidents}
+              </a>
               <a href="#privacy">{c.nav.privacy}</a>
               <a href="#ai">{c.nav.ai}</a>
             </nav>
             <div className="w-header__end">
+              {/* Session 24: reading links left, product actions right: Open app, help, EN · FR. */}
+              <a className="w-open" href="/app/" onClick={toApp}>
+                {c.openApp}
+              </a>
               <a className="w-help" href="/app/#/" aria-label={c.helpLabel} onClick={toApp}>
                 {c.help}
               </a>

@@ -33,6 +33,7 @@ export const copy = {
     heroAccent: 'bad day', // Session 21: the one orange word(s) in the headline, a substring of heroTitle
     heroIntro: 'A step-by-step guide for when a cyber attack hits your small business, and it keeps working when your internet is down.',
     open: 'Open AIMayday',
+    openApp: 'Open app', // Session 24: header button into the app
     seeHow: 'See how it works',
     bloom: { words: ['Breathe in', 'Hold', 'Breathe out'] as [string, string, string], label: 'Breathing animation', keys: 'Arrow keys change its shape. Enter pins it.' },
     howTitle: 'How it works',
@@ -74,6 +75,7 @@ export const copy = {
     heroAccent: 'mauvaise journée',
     heroIntro: 'Un guide étape par étape pour quand une cyberattaque frappe votre petite entreprise, qui fonctionne même sans internet.',
     open: 'Ouvrir AIMayday',
+    openApp: 'Ouvrir l’app',
     seeHow: 'Voir comment ça marche',
     bloom: { words: ['Inspirez', 'Retenez', 'Expirez'] as [string, string, string], label: 'Animation de respiration', keys: 'Les flèches changent sa forme. Entrée la fige.' },
     howTitle: 'Comment ça marche',

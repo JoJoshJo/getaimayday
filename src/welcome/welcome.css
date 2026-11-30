@@ -184,9 +184,39 @@ a:not([class]) {
   margin-left: auto;
 }
 
+/* Session 24: "Open app", an outlined pill in the brand colour, light text on the dark band. */
+.w-open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-tap);
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-strong) solid var(--color-brand);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+  font-size: var(--type-small);
+  line-height: var(--leading-title);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.w-open:hover {
+  background: var(--color-bg2);
+}
+
+.w-nav .w-nav__open {
+  display: none; /* phones only: first item of the Menu list */
+  font-weight: var(--weight-bold);
+}
+
+.w-nav .w-nav__menuonly {
+  display: none; /* Session 24: only in the Menu list (≤1220px) */
+}
+
 .w-help {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   min-height: var(--size-tap);
@@ -633,11 +663,14 @@ a:not([class]) {
   }
 }
 
-/* Session 23: from 1180px down the four section links no longer fit beside the logo, the help
+/* Session 23 (1180px), Session 24 (1220px, with Open app): from here down the section links no longer fit beside the logo, the help
    button and EN · FR, so they move behind the Menu button; the row stays one row. */
-@media (max-width: 1180px) {
+@media (max-width: 1220px) {
   .w-header {
     flex-wrap: wrap;
+  }
+  .w-nav .w-nav__menuonly {
+    display: inline-flex;
   }
   .w-menu {
     display: inline-flex;
@@ -650,6 +683,17 @@ a:not([class]) {
   .w-nav[data-open] {
     display: flex;
     flex-direction: column;
+  }
+}
+
+/* Session 24: below 800px French no longer fits Open app on the row (it needs 770px), so
+   Open app becomes the first item of the Menu list; phones (≤760) the same. */
+@media (max-width: 800px) {
+  .w-open {
+    display: none;
+  }
+  .w-nav .w-nav__open {
+    display: inline-flex;
   }
 }
 

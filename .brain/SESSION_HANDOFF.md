@@ -14,6 +14,10 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 24) "Open app" button in the welcome header. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends Session 23).
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Check / and /fr/ in Incognito, desktop and phone:** desktop header one row: logo, How it works, Privacy, How the AI works, then "Open app" (outlined), "Get help now" (orange), EN · FR. "Open app" opens /app/ (in French from /fr/). Phone: Menu lists "Open app" first, then the section links including Incidents.
 - [ ] (Session 23) One-row header on the welcome page. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -2203,4 +2207,19 @@ J's feedback: the header wrapped to two rows, EN/FR was too big, the header felt
 - **Decision:** from 1180px down, the four section links do not fit beside the logo, help and EN · FR (FR is longest), so they move behind the Menu button; the header stays one row. 761 to 1180: logo, Menu, then help and EN · FR on the right. Phone (≤760) unchanged apart from the smaller switch.
 - Checks: vitest 661, tsc, lint, build + secret guard, hosting all pass, CSP OK, front22 0 fails, new `scratchpad/pw/header23.mjs` 0 fails at 14 widths × EN/FR (one row, far-right switch, 44px targets, switch contrast ≥4.5:1, no horizontal scroll). Lighthouse on /: accessibility 100 desktop and mobile, EN and FR. Performance varied run to run (mobile EN 70 then 96 on a rerun, no code change), noise of the local run.
 - Screenshots: `.brain/screens/session23/header-*.png`.
+
+---
+
+## Session 24 (2026-11-30): "Open app" in the welcome header
+
+The header links were all same-page anchors; nothing led into the app.
+
+- `src/welcome/copy.ts`: `openApp` "Open app" / "Ouvrir l’app".
+- `src/welcome/Welcome.tsx`: `.w-open` link to `/app/` with `onClick={toApp}` (saves the page language, the same as "Open AIMayday" in the hero), first in `.w-header__end`: Open app → Get help now → EN · FR. A `.w-nav__open` copy is the first item of the Menu list.
+- `src/welcome/welcome.css`: `.w-open` outlined pill, 2px brand (powder) border, light bold text, 44px; hover fills bg2; focus ring is the page's global 3px ring.
+- **Incidents removed from the desktop row (reported as the brief asked):** French needs 1302px for logo + 4 links + Open app + help + EN · FR, so at 1280 it did not fit. Without "Incidents" French needs 1205px. The link stays in the Menu list (class `w-nav__menuonly`), and the page still has the section.
+- Breakpoints: section links go behind Menu at ≤1220px (was 1180, Session 23). Open app moves into the Menu list at ≤800px (French needs 770px for logo, Menu, Open app, help, EN · FR on one row). Phone header otherwise unchanged.
+- `tests/design.test.ts`: `.w-open` added to the pill-radius allowlist.
+- Checks: vitest 661, tsc, lint, build + secret guard, hosting all pass; CSP OK; front22 0 fails (its menu expectations updated: 5 items, Incidents is item 3); welcome15 0 fails; new `scratchpad/pw/header24.mjs` 0 fails at 16 widths × EN/FR (one row, order, Open app → /app/, text and border contrast on the band, 44px, focus ring, phone menu with Open app first, opens /app/ in the right language). Lighthouse on /: 100 in every category, desktop and mobile, EN and FR.
+- Screenshots: `.brain/screens/session24/`.
 
