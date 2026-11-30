@@ -48,8 +48,8 @@
     },
     {
       "id": "secure-email",
-      "title": "Change your email password and turn on two-step login",
-      "detail": "From a clean device, change the password of the email account involved. Turn on two-step login (a code on your phone).",
+      "title": "Change your email password and turn on two-step verification",
+      "detail": "From a clean device, change the password of the email account involved. Turn on two-step verification (a code on your phone).",
       "why": "Attackers often get into a real mailbox first, then send fake invoices from it.",
       "source_name": "FTC: Cybersecurity for Small Business",
       "source_url": "https://www.ftc.gov/business-guidance/small-businesses/cybersecurity"

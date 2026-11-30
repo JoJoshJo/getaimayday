@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { useI18n } from '../i18n'
 import { ICON_STROKE, SOURCE_ICON } from './icons'
 import { LogoWordmark } from './Logo'
@@ -27,11 +28,19 @@ export function StatusChip({ state, ready }: { state: ConnectionState; ready?: {
 export function LangToggle() {
   const { lang, setLang, t } = useI18n()
   return (
-    <div className="toggle" role="group" aria-label={t('lang.label')}>
-      {LANGUAGES.map((l) => (
-        <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)} title={t(`lang.${l}`)}>
-          {l}
-        </button>
+    // Session 25: small text switch "EN · FR" (current one bold and underlined), like the welcome page.
+    <div className="langswitch" role="group" aria-label={t('lang.label')}>
+      {LANGUAGES.map((l, i) => (
+        <Fragment key={l}>
+          {i > 0 && (
+            <span className="langswitch__dot" aria-hidden="true">
+              ·
+            </span>
+          )}
+          <button type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)} title={t(`lang.${l}`)}>
+            {l}
+          </button>
+        </Fragment>
       ))}
     </div>
   )

@@ -380,7 +380,7 @@ describe('Session 19: How it works note cards (the one allowed box, tilt and das
   })
   it('EN and FR copy', () => {
     expect([1, 2, 3].map((i) => messages.en[`how.${['ready', 'incident', 'online'][i - 1]}.title` as keyof typeof messages.en])).toEqual(['Get ready', 'Something happens', 'Back online'])
-    expect(messages.en['how.ready.text']).toBe('Add your contacts and save the offline pack on a calm day.')
+    expect(messages.en['how.ready.text']).toBe('Add your contacts and save the Offline Pack on a calm day.')
     expect(messages.en['how.incident.text']).toBe('Follow the plan step by step, even with no internet.')
     expect(messages.en['how.online.text']).toBe('Get your report and messages for your bank, insurer, staff and customers.')
     expect(messages.fr['how.ready.title']).toBe(messages.fr['nav.ready'])
@@ -458,18 +458,19 @@ describe('Session 21: dark hero band with the bloom behind the text; orange acce
   const comp = readFileSync(join(SRC, 'welcome', 'BreathBloom.tsx'), 'utf8')
   const w = (sel: string) => wRules.filter((r) => r.sel === sel).map((r) => r.body).join('\n')
   it('header and hero are one dark band in both themes (data-theme="dark", page background)', () => {
-    expect(welcome).toMatch(/<div className="w-band" data-theme="dark">/)
+    expect(welcome).toMatch(/<div className="w-band" data-theme="dark" ref=\{band\}>/)
     expect(welcome).toMatch(/<section className="w-hero w-band" data-theme="dark" aria-labelledby="hero-title">/)
-    expect(welcome.indexOf('<header className="w-header">')).toBeGreaterThan(welcome.indexOf('<div className="w-band" data-theme="dark">'))
+    expect(welcome.indexOf('<header className="w-header">')).toBeGreaterThan(welcome.indexOf('<div className="w-band" data-theme="dark"'))
     expect(w('.w-band')).toMatch(/background: var\(--color-bg\);\n  color: var\(--color-text\)/)
     expect(tokens.color.ink.bg.toLowerCase()).toBe('#121416')
     expect(tokens.color.ink.text.toLowerCase()).toBe('#f2f4f4')
     // Only the band is forced dark: the rest of /welcome follows the theme.
     expect(welcome.match(/data-theme="dark"/g)).toHaveLength(2)
   })
-  it('the hero is tall (≥ 85vh desktop, ≥ 80vh tablets and phones)', () => {
-    expect(w('.w-hero')).toMatch(/min-height: 85vh/)
-    expect(w('.w-hero')).toMatch(/min-height: 80vh/)
+  // Session 25: header + hero fill exactly the first screen (100svh, 100vh fallback), every size.
+  it('the hero fills the first screen under the header (100svh with a 100vh fallback)', () => {
+    expect(w('.w-hero')).toMatch(/min-height: calc\(100vh - var\(--w-head, 5rem\)\);\n  min-height: calc\(100svh - var\(--w-head, 5rem\)\);/)
+    expect(welcome).toMatch(/setProperty\('--w-head', `\$\{el\.offsetHeight\}px`\)/)
   })
   it('the bloom sits behind the text, with the fade between them (art < fade < text)', () => {
     // Stacking by z-index; in the DOM the text comes first, so Tab reaches "Open AIMayday" before the bloom.

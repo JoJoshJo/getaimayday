@@ -122,7 +122,6 @@ export function PlanView({ plan, title, kicker, doneAt, onToggle, stepExtras, in
 
       {!showAll && <p className="hint hint--keys">{t('plan.keys')}</p>}
       {doneCount === total && <p className="all-done">{t('plan.allDone')}</p>}
-      <p className="plan__version">{t('plan.version', { version: plan.version })}</p>
     </section>
   )
 }

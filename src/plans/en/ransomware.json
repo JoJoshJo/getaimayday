@@ -124,7 +124,7 @@
     {
       "id": "change-passwords",
       "title": "Change important passwords from a clean device",
-      "detail": "From a clean device, change the passwords for your email, bank and admin accounts. Turn on two-step sign-in where you can.",
+      "detail": "From a clean device, change the passwords for your email, bank and admin accounts. Turn on two-step verification where you can.",
       "why": "Attackers often steal passwords before they lock files.",
       "source_name": "CISA #StopRansomware Guide",
       "source_url": "https://www.cisa.gov/stopransomware/ransomware-guide",

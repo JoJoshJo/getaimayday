@@ -48,7 +48,7 @@
     {
       "id": "not-you",
       "title": "If you did not cause the lock, open the phishing plan",
-      "detail": "If you did not type a wrong password many times, someone else may have tried. Follow the phishing and stolen password plan.",
+      "detail": "If you did not type a wrong password many times, someone else may have tried. Follow the phishing or stolen password plan.",
       "why": "It is a sign that your password may be known.",
       "source_name": "FTC: How to recognize and avoid phishing scams",
       "source_url": "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams"

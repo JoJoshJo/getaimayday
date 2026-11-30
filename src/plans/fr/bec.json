@@ -8,7 +8,7 @@
       "title": "Argent envoyé ? Appelez tout de suite le service fraude de votre banque",
       "detail": "Appelez le numéro fraude au dos de votre carte bancaire ou sur votre fiche contacts. Dites que vous avez fait un paiement à cause d’un faux e-mail et demandez l’arrêt ou le rappel du virement.",
       "why": "Les banques peuvent parfois arrêter ou rappeler un virement, mais seulement dans les premières heures. Plus elles le savent tôt, plus les chances sont grandes.",
-      "source_name": "FBI IC3: Business Email Compromise",
+      "source_name": "FBI IC3 : Business Email Compromise",
       "source_url": "https://www.ic3.gov/CrimeInfo/BEC",
       "do_not": "N’attendez pas d’en être sûr. Appelez d’abord, vérifiez ensuite."
     },
@@ -17,7 +17,7 @@
       "title": "Ne répondez pas à l’e-mail",
       "detail": "Laissez l’e-mail tel quel. N’y répondez pas, ne cliquez pas sur ses liens et n’ouvrez pas ses pièces jointes.",
       "why": "La personne qui l’a écrit contrôle peut-être cette adresse. Une réponse lui montre que vous avez remarqué et lui donne plus de temps.",
-      "source_name": "FTC: Cybersecurity for Small Business",
+      "source_name": "FTC : Cybersecurity for Small Business",
       "source_url": "https://www.ftc.gov/business-guidance/small-businesses/cybersecurity",
       "do_not": "N’appelez pas les numéros et n’utilisez pas les coordonnées de l’e-mail suspect."
     },
@@ -26,7 +26,7 @@
       "title": "Vérifiez auprès de la vraie personne, avec un numéro connu",
       "detail": "Appelez le fournisseur, le client ou le responsable avec un numéro tiré d’une ancienne facture, de son site ou de votre fiche contacts. Demandez s’il a vraiment envoyé cette demande.",
       "why": "Les faux e-mails copient souvent un vrai nom et un vrai logo. Un appel à un numéro de confiance est le moyen le plus rapide de savoir.",
-      "source_name": "FBI IC3: Business Email Compromise",
+      "source_name": "FBI IC3 : Business Email Compromise",
       "source_url": "https://www.ic3.gov/CrimeInfo/BEC"
     },
     {
@@ -43,15 +43,15 @@
       "title": "Signalez-le au FBI sur ic3.gov",
       "detail": "Depuis un appareil sain, déposez une plainte sur ic3.gov. Indiquez le montant, la date et les coordonnées bancaires du virement.",
       "why": "Le FBI travaille avec les banques pour tenter de bloquer l’argent volé. Un signalement rapide aide.",
-      "source_name": "FBI IC3: Business Email Compromise",
+      "source_name": "FBI IC3 : Business Email Compromise",
       "source_url": "https://www.ic3.gov/CrimeInfo/BEC"
     },
     {
       "id": "secure-email",
-      "title": "Changez le mot de passe de la messagerie et activez la double validation",
-      "detail": "Depuis un appareil sain, changez le mot de passe du compte e-mail concerné. Activez la validation en deux étapes (un code sur votre téléphone).",
+      "title": "Changez le mot de passe e-mail et activez la vérification en deux étapes",
+      "detail": "Depuis un appareil sain, changez le mot de passe du compte e-mail concerné. Activez la vérification en deux étapes (un code sur votre téléphone).",
       "why": "Les attaquants entrent souvent d’abord dans une vraie boîte mail, puis envoient de fausses factures depuis celle-ci.",
-      "source_name": "FTC: Cybersecurity for Small Business",
+      "source_name": "FTC : Cybersecurity for Small Business",
       "source_url": "https://www.ftc.gov/business-guidance/small-businesses/cybersecurity"
     },
     {
@@ -59,7 +59,7 @@
       "title": "Demandez à votre contact informatique de vérifier la boîte mail",
       "detail": "Demandez-lui de chercher des règles de transfert, des connexions inconnues et des messages que vous n’avez pas envoyés.",
       "why": "Les attaquants ajoutent souvent des règles cachées qui transfèrent ou suppriment les réponses, pour que vous ne voyiez pas les alertes.",
-      "source_name": "FTC: Cybersecurity for Small Business",
+      "source_name": "FTC : Cybersecurity for Small Business",
       "source_url": "https://www.ftc.gov/business-guidance/small-businesses/cybersecurity"
     },
     {
@@ -75,7 +75,7 @@
       "title": "Prévenez toutes les personnes qui paient les factures",
       "detail": "Expliquez ce qui s’est passé à ceux qui règlent les factures. Désormais, tout changement de coordonnées bancaires se confirme par téléphone, à un numéro connu.",
       "why": "Les mêmes attaquants réessaient souvent avec un nouvel e-mail.",
-      "source_name": "FTC: Cybersecurity for Small Business",
+      "source_name": "FTC : Cybersecurity for Small Business",
       "source_url": "https://www.ftc.gov/business-guidance/small-businesses/cybersecurity"
     },
     {

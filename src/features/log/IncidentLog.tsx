@@ -46,7 +46,7 @@ export function IncidentLog({ record, plan, extras }: { record: IncidentRecord; 
       case 'started':
         return t('log.ev.started', { incident: t(`incident.${record.incident}`) })
       case 'step':
-        return `${t(e.done ? 'log.ev.checked' : 'log.ev.unchecked')}: ${stepTitle(e.step_id)}`
+        return `${t(e.done ? 'log.ev.checked' : 'log.ev.unchecked')}${t('colon')} ${stepTitle(e.step_id)}`
       case 'note':
         return <span className="log__note">{e.text}</span>
       case 'photo':

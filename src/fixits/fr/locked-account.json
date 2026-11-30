@@ -9,7 +9,7 @@
       "title": "Allez vous-même sur la page de connexion",
       "detail": "Tapez vous-même l’adresse du service, ou utilisez son app. N’utilisez jamais un lien reçu par e-mail ou SMS disant que votre compte est bloqué.",
       "why": "Les faux messages « compte bloqué » sont un moyen courant de voler des mots de passe.",
-      "source_name": "FTC: How to recognize and avoid phishing scams",
+      "source_name": "FTC : How to recognize and avoid phishing scams",
       "source_url": "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams",
       "do_not": "Ne donnez votre mot de passe ou un code à personne qui vous appelle ou vous écrit."
     },
@@ -42,15 +42,15 @@
       "title": "Une fois reconnecté, protégez le compte",
       "detail": "Changez le mot de passe pour un nouveau mot de passe long et activez la vérification en deux étapes.",
       "why": "Un compte verrouillé a peut-être été attaqué.",
-      "source_name": "CISA: More than a password (MFA)",
+      "source_name": "CISA : More than a password (MFA)",
       "source_url": "https://www.cisa.gov/MFA"
     },
     {
       "id": "not-you",
       "title": "Si vous n’êtes pas à l’origine du blocage, ouvrez le plan hameçonnage",
-      "detail": "Si vous n’avez pas saisi plusieurs fois un mauvais mot de passe, quelqu’un d’autre a peut-être essayé. Suivez le plan hameçonnage et mot de passe volé.",
+      "detail": "Si vous n’avez pas saisi plusieurs fois un mauvais mot de passe, quelqu’un d’autre a peut-être essayé. Suivez le plan hameçonnage ou mot de passe volé.",
       "why": "C’est un signe que votre mot de passe est peut-être connu.",
-      "source_name": "FTC: How to recognize and avoid phishing scams",
+      "source_name": "FTC : How to recognize and avoid phishing scams",
       "source_url": "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams"
     },
     {

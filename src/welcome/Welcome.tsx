@@ -7,7 +7,7 @@
  * in AIMayday's own look (DESIGN.md Direction C).
  */
 import { ArrowRight, ExternalLink, Menu, ShieldCheck, Sparkles } from 'lucide-react'
-import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { messages } from '../i18n/messages'
 import { ICON_STROKE, INCIDENT_ICON } from '../ui/icons'
 import { HowItWorks } from '../ui/HowItWorks'
@@ -71,6 +71,20 @@ export function Welcome({ lang }: { lang: WLang }) {
       live = false
     }
   }, [])
+  // Session 25: the hero fills the rest of the first screen under the header band. The band's
+  // height goes into --w-head (CSSOM, allowed by the CSP). Not while the phone menu is open, so
+  // opening it does not resize the flower.
+  const band = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = band.current
+    if (!el || menu) return
+    const set = () => document.documentElement.style.setProperty('--w-head', `${el.offsetHeight}px`)
+    set()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [menu])
   const [before, after] = c.heroTitle.split(c.heroAccent)
   return (
     <>
@@ -80,7 +94,7 @@ export function Welcome({ lang }: { lang: WLang }) {
       {/* Session 21: the header and the hero form one full-width dark band in both themes
           (the dark data-theme forces the ink tokens inside it); the rest of the page keeps the
           normal background. */}
-      <div className="w-band" data-theme="dark">
+      <div className="w-band" data-theme="dark" ref={band}>
         <div className="w-page w-page--wide">
           <header className="w-header">
             <a className="w-logo" href={pageFor(lang)}>

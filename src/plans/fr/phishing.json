@@ -17,7 +17,7 @@
       "title": "Changez le mot de passe depuis un appareil sain",
       "detail": "Si vous avez saisi un mot de passe sur la fausse page, changez-le maintenant depuis votre téléphone ou un autre ordinateur sans alerte. Choisissez un mot de passe long et nouveau.",
       "why": "L’attaquant a peut-être déjà l’ancien mot de passe. Le changer d’abord lui ferme la porte.",
-      "source_name": "FTC: How to recognize and avoid phishing scams",
+      "source_name": "FTC : How to recognize and avoid phishing scams",
       "source_url": "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams",
       "do_not": "Ne le changez pas depuis l’ordinateur où vous avez cliqué."
     },
@@ -26,7 +26,7 @@
       "title": "Activez la vérification en deux étapes",
       "detail": "Dans les réglages du compte, activez la vérification en deux étapes (un code par application ou par SMS). Commencez par l’e-mail, puis la banque.",
       "why": "Même avec votre mot de passe, un attaquant ne peut pas se connecter sans la deuxième étape.",
-      "source_name": "CISA: More than a password (MFA)",
+      "source_name": "CISA : More than a password (MFA)",
       "source_url": "https://www.cisa.gov/MFA"
     },
     {
@@ -34,7 +34,7 @@
       "title": "Changez ce mot de passe partout où vous l’avez utilisé",
       "detail": "Listez chaque compte où vous avez utilisé ce mot de passe, identique ou presque. Changez-les un par un, en commençant par l’e-mail, la banque et la paie.",
       "why": "Les attaquants essaient un mot de passe volé sur beaucoup de sites. Un mot de passe réutilisé peut ouvrir plusieurs comptes.",
-      "source_name": "CISA: Use strong passwords",
+      "source_name": "CISA : Use strong passwords",
       "source_url": "https://www.cisa.gov/secure-our-world/use-strong-passwords"
     },
     {
@@ -50,7 +50,7 @@
       "title": "Demandez à votre contact informatique de vérifier la boîte mail",
       "detail": "Demandez-lui de chercher des règles de transfert, des connexions inconnues et des messages que vous n’avez pas envoyés.",
       "why": "Les attaquants ajoutent souvent des règles cachées qui transfèrent ou suppriment des messages, pour que vous ne voyiez pas les alertes.",
-      "source_name": "FTC: Cybersecurity for Small Business",
+      "source_name": "FTC : Cybersecurity for Small Business",
       "source_url": "https://www.ftc.gov/business-guidance/small-businesses/cybersecurity"
     },
     {
@@ -66,7 +66,7 @@
       "title": "Si une fenêtre ou un appel prétend être le support technique, arrêtez",
       "detail": "Fermez la fenêtre ou raccrochez. Les vraies entreprises ne vous appellent pas sans raison et ne bloquent pas votre écran pour vous faire appeler.",
       "why": "Les faux supports techniques veulent un accès à distance, des mots de passe ou un paiement.",
-      "source_name": "FTC: Tech support scams",
+      "source_name": "FTC : Tech support scams",
       "source_url": "https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams",
       "do_not": "N’appelez pas le numéro affiché et ne laissez personne d’inconnu se connecter à votre ordinateur."
     },
@@ -75,7 +75,7 @@
       "title": "Si vous avez donné des coordonnées bancaires ou payé, appelez votre banque",
       "detail": "Appelez la ligne fraude au dos de votre carte ou sur votre fiche contacts. Demandez de bloquer la carte et de surveiller le compte.",
       "why": "Les banques peuvent bloquer une carte et parfois annuler un paiement si elles sont prévenues vite.",
-      "source_name": "FTC: What to do if you were scammed",
+      "source_name": "FTC : What to do if you were scammed",
       "source_url": "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
       "do_not": "N’attendez pas de voir de l’argent disparaître."
     },
@@ -84,7 +84,7 @@
       "title": "Prévenez votre personnel",
       "detail": "Dites à l’équipe à quoi ressemblait le message et qu’il ne faut pas cliquer. Demandez à toute personne qui a cliqué de vous le dire tout de suite.",
       "why": "Les e-mails d’hameçonnage sont souvent envoyés à plusieurs personnes. D’autres ont peut-être reçu le même message.",
-      "source_name": "CISA: Recognize and report phishing",
+      "source_name": "CISA : Recognize and report phishing",
       "source_url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"
     },
     {

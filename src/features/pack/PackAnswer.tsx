@@ -23,7 +23,7 @@ export function PackAnswer({ match, contacts }: { match: PackMatch; contacts: Co
         </p>
         <p className="packans__text">{a.answer}</p>
         <p className="packans__meta mono">
-          {t('plan.source')}:{' '}
+          {t('plan.source')}{t('colon')}{' '}
           <a href={a.source_url} target="_blank" rel="noreferrer">
             {a.source_name}
           </a>

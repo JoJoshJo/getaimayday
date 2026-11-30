@@ -9,7 +9,7 @@
       "title": "Une fenêtre vous dit d’appeler un numéro : c’est une arnaque",
       "detail": "Fermez le navigateur. S’il ne se ferme pas, redémarrez l’ordinateur.",
       "why": "Les vraies entreprises ne bloquent pas votre écran pour vous faire appeler.",
-      "source_name": "FTC: Tech support scams",
+      "source_name": "FTC : Tech support scams",
       "source_url": "https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams",
       "do_not": "N’appelez pas le numéro et ne laissez personne se connecter à votre ordinateur."
     },
@@ -18,7 +18,7 @@
       "title": "Fichiers aux noms étranges ou demande de rançon : arrêtez-vous",
       "detail": "C’est un rançongiciel, pas un ordinateur figé. Débranchez le câble réseau, coupez le Wi-Fi, laissez l’ordinateur allumé et ouvrez le plan rançongiciel.",
       "why": "Un rançongiciel demande d’autres étapes, et les premières minutes comptent.",
-      "source_name": "CISA: Stop Ransomware",
+      "source_name": "CISA : Stop Ransomware",
       "source_url": "https://www.cisa.gov/stopransomware",
       "do_not": "Ne redémarrez pas et n’éteignez pas l’ordinateur."
     },
@@ -43,7 +43,7 @@
       "title": "Quand tout remarche, installez les mises à jour",
       "detail": "Installez les mises à jour en attente pour l’ordinateur et pour l’app qui s’est figée.",
       "why": "Les mises à jour corrigent beaucoup de plantages et de failles de sécurité.",
-      "source_name": "CISA: Update software",
+      "source_name": "CISA : Update software",
       "source_url": "https://www.cisa.gov/secure-our-world/update-software"
     },
     {

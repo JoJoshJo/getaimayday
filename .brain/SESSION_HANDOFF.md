@@ -14,6 +14,10 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 25, final) Full-screen hero, small EN · FR on phones, language and UX review. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends Sessions 23 and 24).
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Check / in Incognito on the desktop and the phone:** the dark top fills the whole first screen (no white until you scroll); EN · FR is small text; in the app (/app/) EN · FR sits on the logo row on the phone.
 - [ ] (Session 24) "Open app" button in the welcome header. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends Session 23).
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -2222,4 +2226,39 @@ The header links were all same-page anchors; nothing led into the app.
 - `tests/design.test.ts`: `.w-open` added to the pill-radius allowlist.
 - Checks: vitest 661, tsc, lint, build + secret guard, hosting all pass; CSP OK; front22 0 fails (its menu expectations updated: 5 items, Incidents is item 3); welcome15 0 fails; new `scratchpad/pw/header24.mjs` 0 fails at 16 widths × EN/FR (one row, order, Open app → /app/, text and border contrast on the band, 44px, focus ring, phone menu with Open app first, opens /app/ in the right language). Lighthouse on /: 100 in every category, desktop and mobile, EN and FR.
 - Screenshots: `.brain/screens/session24/`.
+
+---
+
+## Session 25 (2026-11-30, final): full-screen hero, small EN · FR on phones, final review
+
+**1. Full-screen hero (/ and /fr/).** `.w-hero` `min-height: calc(100vh - var(--w-head, 5rem))` then the same with `100svh`. `--w-head` is the header band's height, set on `<html>` by Welcome.tsx (ResizeObserver, CSSOM so the CSP is unchanged), not updated while the phone menu is open (so opening it does not resize the flower). Removed the old 85vh / 80vh. Checked at 1920×1080, 1440×900, 1280×720, 390×844, 360×740 and 320×640, EN/FR, light/dark: the band starts at 0 and the hero ends exactly at the bottom of the screen (at 360×740 French it can run a little longer than the screen when the text needs it; still dark, no white). Bloom and text positions unchanged.
+
+**2. Small EN · FR on phones.** Welcome page already small since Session 23 (15px). App: `LangToggle` (src/ui/components.tsx) is now the same text switch, class `.langswitch` (15px, muted, current bold and underlined, each button 44×44, `lang` + `aria-pressed` kept). On phones (≤640px) `.topbar__end` is `display: contents` so the switch sits on the logo row (one row down to 320px) and the status chip wraps to the next row. The old pill `.toggle` style stays for the other toggle that uses it (FoundOnScreen).
+
+**3. Review.** A subagent reviewed every string file (en/fr.json, welcome copy, plans, fix-its); I did the rest with a browser sweep (`scratchpad/pw/sweep25.mjs`: every app route incl. all fix-its, EN/FR, phone/desktop, light/dark; checks em dashes, "!", unfilled placeholders, raw keys, version numbers, file names, French spacing, html lang, horizontal scroll, unnamed controls, links to unknown routes).
+
+| Page | Issue | Fixed or listed |
+|---|---|---|
+| How it works card (Home, welcome), EN + FR | "offline pack" lower case; elsewhere "Offline Pack" / "Pack hors ligne" | Fixed |
+| Ask, welcome page, FR | "l’IA dans le cloud" vs "l’IA cloud" everywhere else | Fixed |
+| Welcome page, FR | "liste de contrôle" vs the app's "liste d’étapes" | Fixed |
+| Welcome page, FR | plain spaces inside « » while the file uses no-break spaces | Fixed |
+| Ransomware and invoice fraud plans, EN | "two-step login" / "two-step sign-in" / "two-step verification" for one thing | Fixed: "two-step verification" |
+| Same plans, FR | "double validation" / "validation en deux étapes" | Fixed: "vérification en deux étapes" (fraud step 6 title shortened to stay under 80 characters) |
+| Power fix-it, EN + FR | "Outage plan" / "plan Panne" capitalised | Fixed |
+| Locked account fix-it, EN + FR | "phishing and stolen password plan" vs the plan name "Phishing or stolen password" | Fixed |
+| Plan, fix-it, Print, Offline Pack | version numbers visible ("Incident plan · v1.1.0", "Version 1.1.0" under each plan, "· version 3" on the Pack page) | Fixed: removed from the strings; the "Version" line under a plan removed (PlanView.tsx) |
+| Plans and fix-its, FR (39 sources) | source names "FTC: …", "Ready.gov: …" with no space before ":" | Fixed: "FTC : …" |
+| Print, Pack answer, incident log, FR | hard-coded ":" after "À éviter", "Source", "Cochée" | Fixed: new `colon` string (EN ":", FR " :") |
+| Cloud preview, "How the AI works" | product names "Firebase AI Logic", "hybrid inference", "App Check" | Listed: names of the hackathon tech the judges look for, not a wording fix |
+| Plans and fix-its | jargon "NAS", "print spooler", "malware", "forwarding rules", "MFA" | Listed: no short plain-word equivalent; each step already explains what to do |
+| Demo page | "Hidden page · for filming" | Listed: hidden filming page, never linked |
+| Invoice fraud plan step 11, FR | adds "(si vous êtes aux États-Unis)" not in EN | Listed: accurate and helpful for French readers |
+| Plans, EN | "Call your insurance company" and "Call your insurer" | Listed: same meaning, small style difference |
+| Print page | full source URLs printed | Listed: on purpose (paper copy needs the address) |
+| Every app page | em dashes, "!", unfilled placeholders, html lang, horizontal scroll, unnamed controls, links to unknown routes | Checked: none |
+
+Tests updated: `tests/design.test.ts` (hero now fills the screen; band has `ref`; one pinned "Offline Pack" string). Screenshots: `.brain/screens/session25/`.
+
+**Checks (Session 25):** vitest 661, tsc, lint (exit 0), build + secret guard, hosting 11 paths pass. Offline: pwa (offline reload of /app/ works, installable), front22 0 fails (welcome / and /fr/ offline), fallback OK. CSP 0 violations, DevTools Issues 0. s25 0 fails (full-screen band at 6 sizes × EN/FR × light/dark, small switch, app top bar one row 320 to 390). header24, hero22, contrast22 (all 144 readings pass), welcome15, theme17, logo18b all 0 fails; s4 62 pass, demo OK. Old scripts updated for the new switch class (`.langswitch`) and no version numbers. Lighthouse accessibility 100 on / and /app/, EN and FR, desktop and mobile; performance / 100, /app/ 99 desktop and 87 mobile (94 before; local runs vary, nothing in the app's load path changed apart from the switch).
 

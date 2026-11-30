@@ -290,7 +290,10 @@ a:not([class]) {
   display: flex;
   flex-direction: column;
   justify-content: flex-end; /* Session 22: the text sits in the lower-left corner */
-  min-height: 85vh;
+  /* Session 25: header + hero fill exactly the first screen. --w-head is the header band's
+     height, measured by Welcome.tsx; svh is the small viewport (phone toolbars shown). */
+  min-height: calc(100vh - var(--w-head, 5rem));
+  min-height: calc(100svh - var(--w-head, 5rem));
   overflow: hidden;
 }
 
@@ -638,9 +641,6 @@ a:not([class]) {
    (exact centre would put "Breathe in" on the headline; the text is too wide here to step
    around it). The petals still spill behind the text, over the fade. */
 @media (max-width: 1024px) {
-  .w-hero {
-    min-height: 80vh;
-  }
   .w-hero__art {
     position: relative;
     inset: auto;

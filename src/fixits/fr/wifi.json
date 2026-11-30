@@ -9,7 +9,7 @@
       "title": "Vérifiez si d’autres appareils ont internet",
       "detail": "Essayez un téléphone sur le même Wi-Fi et un autre ordinateur. Si rien n’a internet, le problème vient de la connexion, pas de cet ordinateur.",
       "why": "Cela vous dit s’il faut réparer cet ordinateur ou appeler votre fournisseur.",
-      "source_name": "Ready.gov: Business",
+      "source_name": "Ready.gov : Business",
       "source_url": "https://www.ready.gov/business"
     },
     {
@@ -50,7 +50,7 @@
       "title": "Si rien n’a internet, appelez votre fournisseur",
       "detail": "Appelez depuis un portable. Demandez s’il y a une panne dans votre secteur et notez le numéro de ticket.",
       "why": "Une panne côté fournisseur ne peut être réparée que par lui.",
-      "source_name": "Ready.gov: Business",
+      "source_name": "Ready.gov : Business",
       "source_url": "https://www.ready.gov/business"
     },
     {

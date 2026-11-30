@@ -15,8 +15,8 @@
     },
     {
       "id": "long-outage",
-      "title": "If it lasts, follow the Outage plan",
-      "detail": "For more than a short cut, open the Outage plan: it covers working without systems, telling staff and customers, and restarting.",
+      "title": "If it lasts, follow the outage plan",
+      "detail": "For more than a short cut, open the outage plan: it covers working without systems, telling staff and customers, and restarting.",
       "why": "A plan keeps the business running while you wait.",
       "source_name": "Ready.gov: Business",
       "source_url": "https://www.ready.gov/business"

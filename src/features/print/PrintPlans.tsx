@@ -85,11 +85,11 @@ function PrintedGuide({ className, kicker, title, steps }: { className: string; 
               <p>{s.detail}</p>
               {s.do_not && (
                 <p className="printplans__donot">
-                  <span className="mono">{t('plan.doNot')}:</span> {s.do_not}
+                  <span className="mono">{t('plan.doNot')}{t('colon')}</span> {s.do_not}
                 </p>
               )}
               <p className="mono printplans__src">
-                {t('plan.source')}: {s.source_name} · {s.source_url}
+                {t('plan.source')}{t('colon')} {s.source_name} · {s.source_url}
               </p>
             </div>
           </li>

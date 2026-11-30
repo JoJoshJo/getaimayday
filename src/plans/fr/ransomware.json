@@ -124,7 +124,7 @@
     {
       "id": "change-passwords",
       "title": "Changez les mots de passe importants depuis un appareil sain",
-      "detail": "Depuis un appareil sain, changez les mots de passe de votre messagerie, de votre banque et des comptes administrateur. Activez la validation en deux étapes quand c’est possible.",
+      "detail": "Depuis un appareil sain, changez les mots de passe de votre messagerie, de votre banque et des comptes administrateur. Activez la vérification en deux étapes quand c’est possible.",
       "why": "Les attaquants volent souvent des mots de passe avant de bloquer les fichiers.",
       "source_name": "CISA #StopRansomware Guide",
       "source_url": "https://www.cisa.gov/stopransomware/ransomware-guide",
