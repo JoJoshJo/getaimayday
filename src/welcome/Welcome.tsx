@@ -7,7 +7,7 @@
  * in AIMayday's own look (DESIGN.md Direction C).
  */
 import { ArrowRight, ExternalLink, Menu, ShieldCheck, Sparkles } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { messages } from '../i18n/messages'
 import { ICON_STROKE, INCIDENT_ICON } from '../ui/icons'
 import { HowItWorks } from '../ui/HowItWorks'
@@ -39,10 +39,18 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
 function LangLinks({ lang, label }: { lang: WLang; label: string }) {
   return (
     <div className="w-lang" role="group" aria-label={label}>
-      {(['en', 'fr'] as const).map((x) => (
-        <a key={x} href={pageFor(x)} lang={x} hrefLang={x} aria-current={x === lang ? 'page' : undefined} onClick={remember(x)}>
-          {x.toUpperCase()}
-        </a>
+      {/* Session 23: small text switch, "EN · FR", the current one bold and underlined. */}
+      {(['en', 'fr'] as const).map((x, i) => (
+        <Fragment key={x}>
+          {i > 0 && (
+            <span className="w-lang__dot" aria-hidden="true">
+              ·
+            </span>
+          )}
+          <a href={pageFor(x)} lang={x} hrefLang={x} aria-current={x === lang ? 'page' : undefined} onClick={remember(x)}>
+            {x.toUpperCase()}
+          </a>
+        </Fragment>
       ))}
     </div>
   )
@@ -73,7 +81,7 @@ export function Welcome({ lang }: { lang: WLang }) {
           (the dark data-theme forces the ink tokens inside it); the rest of the page keeps the
           normal background. */}
       <div className="w-band" data-theme="dark">
-        <div className="w-page">
+        <div className="w-page w-page--wide">
           <header className="w-header">
             <a className="w-logo" href={pageFor(lang)}>
               <LogoWordmark />
@@ -90,7 +98,7 @@ export function Welcome({ lang }: { lang: WLang }) {
               <a href="#ai">{c.nav.ai}</a>
             </nav>
             <div className="w-header__end">
-              <a className="w-help" href="/app/#/" onClick={toApp}>
+              <a className="w-help" href="/app/#/" aria-label={c.helpLabel} onClick={toApp}>
                 {c.help}
               </a>
               <LangLinks lang={lang} label={c.langLabel} />

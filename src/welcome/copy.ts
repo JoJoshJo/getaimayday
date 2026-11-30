@@ -25,7 +25,8 @@ export const copy = {
     title: 'AIMayday: calm, step-by-step help when a cyber attack hits your small business',
     nav: { how: 'How it works', incidents: 'Incidents', privacy: 'Privacy', ai: 'How the AI works', label: 'Sections' },
     langLabel: 'Language',
-    help: "Something's wrong right now? Get help",
+    help: 'Get help now', // Session 23: short so the header fits on one row
+    helpLabel: "Something's wrong right now? Get help now",
     menu: 'Menu', // Session 22: the phone header's button for the section links
     openIncident: { text: 'You have an open incident', go: 'Continue' }, // Session 22: only when this device has one
     heroTitle: 'Calm help for a bad day at work',
@@ -65,7 +66,8 @@ export const copy = {
     title: 'AIMayday : une aide calme, étape par étape, quand une cyberattaque frappe votre petite entreprise',
     nav: { how: 'Comment ça marche', incidents: 'Incidents', privacy: 'Confidentialité', ai: 'Comment fonctionne l’IA', label: 'Sections' },
     langLabel: 'Langue',
-    help: 'Un problème en ce moment ? Obtenir de l’aide',
+    help: 'Aide immédiate',
+    helpLabel: 'Un problème en ce moment ? Aide immédiate',
     menu: 'Menu',
     openIncident: { text: 'Vous avez un incident en cours', go: 'Continuer' },
     heroTitle: 'Une aide calme pour une mauvaise journée au travail',

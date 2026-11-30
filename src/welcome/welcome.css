@@ -90,6 +90,11 @@ a:not([class]) {
   padding: 0 var(--space-5);
 }
 
+/* Session 23: the header row is wider than the page column so it does not feel boxed in. */
+.w-page--wide {
+  max-width: 90rem;
+}
+
 .w-muted {
   color: var(--color-text-muted);
 }
@@ -101,7 +106,7 @@ a:not([class]) {
 /* ---- Header ---- */
 .w-header {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* Session 23: one row above phone width */
   align-items: center;
   gap: var(--space-3) var(--space-5);
   padding: var(--space-4) 0;
@@ -136,8 +141,7 @@ a:not([class]) {
   gap: var(--space-1);
 }
 
-.w-nav a,
-.w-lang a {
+.w-nav a {
   display: inline-flex;
   align-items: center;
   min-height: var(--size-tap);
@@ -151,10 +155,6 @@ a:not([class]) {
 .w-nav a:hover {
   text-decoration: underline;
   text-underline-offset: 0.35em;
-}
-
-.w-lang a:hover {
-  background: var(--color-bg2);
 }
 
 .w-menu {
@@ -206,21 +206,41 @@ a:not([class]) {
 }
 
 .w-lang {
+  /* Session 23: small text switch "EN · FR" in the far corner, not a pill. */
   display: flex;
   flex: none; /* never squeezed: EN and FR always both visible */
-  border: var(--border-hair) solid var(--color-rule);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
+  align-items: center;
+  font-size: 0.9375rem;
 }
 
 .w-lang a {
-  border-radius: 0;
-  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-tap);
+  min-height: var(--size-tap);
+  padding: 0 var(--space-1);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.w-lang a:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
 }
 
 .w-lang a[aria-current='page'] {
-  background: var(--color-brand-soft);
-  color: var(--color-on-brand-soft);
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-strong);
+  text-underline-offset: 0.35em;
+}
+
+.w-lang__dot {
+  color: var(--color-text-muted);
 }
 
 /* ---- Hero (Session 21: one full-width dark band with the header) ---- */
@@ -613,6 +633,26 @@ a:not([class]) {
   }
 }
 
+/* Session 23: from 1180px down the four section links no longer fit beside the logo, the help
+   button and EN · FR, so they move behind the Menu button; the row stays one row. */
+@media (max-width: 1180px) {
+  .w-header {
+    flex-wrap: wrap;
+  }
+  .w-menu {
+    display: inline-flex;
+  }
+  .w-nav {
+    display: none;
+    order: 4;
+    width: 100%;
+  }
+  .w-nav[data-open] {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
 /* ---- 3 → 2 → 1 columns ---- */
 @media (max-width: 1024px) {
   .w-grid--3 {
@@ -631,6 +671,7 @@ a:not([class]) {
   /* Session 22: compact phone header. Row 1: logo, EN/FR, Menu. Row 2: the orange help
      button, full width. The section links open under it from the Menu button. */
   .w-header {
+    flex-wrap: wrap;
     gap: var(--space-2) var(--space-3);
     padding: var(--space-3) 0;
   }

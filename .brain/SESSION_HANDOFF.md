@@ -14,6 +14,10 @@ npm run build && npx firebase-tools deploy --only hosting
 
 The build must end with "Secret check: no App Check debug token". Then open https://getaimayday.web.app and reload once so the new version loads.
 
+- [ ] (Session 23) One-row header on the welcome page. Not pushed yet.
+  1) **Push:** `cd ~/Desktop/getaimayday && git push origin main`
+  2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
+  3) **Check / and /fr/ in Incognito:** one header row on a laptop (logo, section links, orange "Get help now" / "Aide immédiate", small "EN · FR" far right). Phone: logo, EN · FR, Menu, then the orange button full width.
 - [ ] (Session 22) The welcome page is the front door (`/`), the app moved to `/app/`. Not pushed yet.
   1) **Push:** `cd ~/Desktop/getaimayday && git push origin main` (also sends Sessions 18 to 21 if not pushed yet).
   2) **Deploy:** `cd ~/Desktop/getaimayday && npm run build && npx firebase-tools deploy --only hosting`
@@ -2186,4 +2190,17 @@ J wanted the 21st.dev "Breath Bloom": six petals breathing in, hold and out; the
 **Commit:** this commit (Session 22). Not pushed, not deployed.
 
 **Next:** J pushes, deploys and tests (J TODO at the top).
+
+---
+
+## Session 23 (2026-11-30): one-row header on the welcome page
+
+J's feedback: the header wrapped to two rows, EN/FR was too big, the header felt like a centred block. Welcome header only; hero and everything below unchanged.
+
+- `src/welcome/copy.ts`: header help is now "Get help now" / "Aide immédiate"; new `helpLabel` ("Something's wrong right now? Get help now" / "Un problème en ce moment ? Aide immédiate") used as the button's aria-label. The visible text is the end of the label (label in name).
+- `src/welcome/Welcome.tsx`: header container gets `w-page--wide` (max 90rem = 1440px); EN · FR as small text links with an aria-hidden dot; lang, hrefLang, aria-current kept.
+- `src/welcome/welcome.css`: header `flex-wrap: nowrap` above phone width; `.w-lang` is plain 15px text, muted grey, current one white, bold and underlined, each link 44×44. The footer switch uses the same rule (it shared the class).
+- **Decision:** from 1180px down, the four section links do not fit beside the logo, help and EN · FR (FR is longest), so they move behind the Menu button; the header stays one row. 761 to 1180: logo, Menu, then help and EN · FR on the right. Phone (≤760) unchanged apart from the smaller switch.
+- Checks: vitest 661, tsc, lint, build + secret guard, hosting all pass, CSP OK, front22 0 fails, new `scratchpad/pw/header23.mjs` 0 fails at 14 widths × EN/FR (one row, far-right switch, 44px targets, switch contrast ≥4.5:1, no horizontal scroll). Lighthouse on /: accessibility 100 desktop and mobile, EN and FR. Performance varied run to run (mobile EN 70 then 96 on a rerun, no code change), noise of the local run.
+- Screenshots: `.brain/screens/session23/header-*.png`.
 

@@ -100,7 +100,7 @@ describe('/welcome pages', () => {
   it('Session 22: every way into the app from the welcome page goes to /app/', () => {
     const w = read('src/welcome/Welcome.tsx').replace(/\/\*[\s\S]*?\*\/|\{\/\*[\s\S]*?\*\/\}/g, '')
     expect(w).not.toMatch(/href="\/#|'\/#|\/welcome\/(?!shots\/)/)
-    expect(w).toMatch(/<a className="w-help" href="\/app\/#\/" onClick=\{toApp\}>/) // straight to the incident start
+    expect(w).toMatch(/<a className="w-help" href="\/app\/#\/" aria-label=\{c\.helpLabel\} onClick=\{toApp\}>/) // straight to the incident start
     expect(w).toMatch(/<a className="w-btn" href="\/app\/" onClick=\{toApp\}>/)
     expect(w).toMatch(/const pageFor = \(lang: WLang\) => \(lang === 'fr' \? '\/fr\/' : '\/'\)/)
   })
